@@ -1,0 +1,23 @@
+[project]
+name = "tik-checks"
+version = "0.1.0"                       # release-please bumps it
+description = "tik checks worker: provider adapters (identity, degree, certificates, work e-mail), the check runner and the references module (questionnaire AI summaries, redaction, fraud signals)."
+requires-python = ">=3.14"
+dependencies = [
+  "httpx>=0.28",
+  "pydantic>=2.14",
+  "pydantic-settings>=2.16",
+  "structlog>=26.1",
+  "prometheus-client>=0.26",
+  "anyio>=4.15",
+  "opentelemetry-sdk>=1.45",
+  "opentelemetry-exporter-otlp-proto-http>=1.45",
+  "tik-common",
+]
+
+[tool.uv.sources]
+tik-common = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.11,<0.13"]
+build-backend = "uv_build"

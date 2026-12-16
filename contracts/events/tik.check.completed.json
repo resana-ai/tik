@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tik.resana.ai/events/tik.check.completed.json",
+  "title": "tik.check.completed",
+  "description": "A check reached a final result; the report and the wallet react, the result stays in the API.",
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "tenantid",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "format": "uri-reference"
+    },
+    "type": {
+      "const": "tik.check.completed"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "tenantid": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data": {
+      "additionalProperties": false,
+      "description": "A check reached a final result; the report and the wallet react, the result stays in the API.",
+      "properties": {
+        "check_id": {
+          "title": "Check Id",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tenant Id"
+        },
+        "type": {
+          "enum": [
+            "identity",
+            "degree",
+            "employment",
+            "certificate",
+            "reference"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "external_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "External Ref"
+        },
+        "completed_at": {
+          "format": "date-time",
+          "title": "Completed At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "check_id",
+        "request_id",
+        "type",
+        "completed_at"
+      ],
+      "title": "CheckCompleted",
+      "type": "object"
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_01JA6B2C3DEXAMPLE",
+      "source": "https://tik.resana.ai",
+      "type": "tik.check.completed",
+      "subject": "vrq_01JA5M3K7P",
+      "time": "2026-10-05T11:02:00Z",
+      "datacontenttype": "application/json",
+      "tenantid": "org_01J7Q4N8HC",
+      "data": {
+        "check_id": "chk_01JA5M3K9A",
+        "request_id": "vrq_01JA5M3K7P",
+        "tenant_id": "org_01J7Q4N8HC",
+        "type": "identity",
+        "external_ref": "kadr:cand_01J8ZZ4Q2M",
+        "completed_at": "2026-10-03T09:14:00Z"
+      }
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tik.resana.ai/events/tik.reference.completed.json",
+  "title": "tik.reference.completed",
+  "description": "Progress of the referees of one request (x of y answered).",
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "tenantid",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "format": "uri-reference"
+    },
+    "type": {
+      "const": "tik.reference.completed"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "tenantid": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data": {
+      "additionalProperties": false,
+      "description": "Progress of the referees of one request (x of y answered).",
+      "properties": {
+        "reference_id": {
+          "title": "Reference Id",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "external_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "External Ref"
+        },
+        "completed_count": {
+          "title": "Completed Count",
+          "type": "integer"
+        },
+        "total_count": {
+          "title": "Total Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "reference_id",
+        "request_id",
+        "tenant_id",
+        "completed_count",
+        "total_count"
+      ],
+      "title": "ReferenceCompleted",
+      "type": "object"
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_01JA6B2C3DEXAMPLE",
+      "source": "https://tik.resana.ai",
+      "type": "tik.reference.completed",
+      "subject": "vrq_01JA5M3K7P",
+      "time": "2026-10-05T11:02:00Z",
+      "datacontenttype": "application/json",
+      "tenantid": "org_01J7Q4N8HC",
+      "data": {
+        "reference_id": "ref_01JA5M3KAA",
+        "request_id": "vrq_01JA5M3K7P",
+        "tenant_id": "org_01J7Q4N8HC",
+        "external_ref": "kadr:cand_01J8ZZ4Q2M",
+        "completed_count": 2,
+        "total_count": 3
+      }
+    }
+  ]
+}

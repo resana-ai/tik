@@ -1,0 +1,93 @@
+[project]
+name = "tik-workspace"
+version = "0.0.0"
+requires-python = ">=3.14"
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["apps/api", "apps/checks", "packages/py-common"]
+
+[dependency-groups]
+dev = [
+  "ruff>=0.17",
+  "mypy>=2.4",
+  "pytest>=9.1",
+  "pytest-cov>=7.1",
+  "anyio>=4.15",
+  "hypothesis>=6.170",
+  "polyfactory>=3.5",
+  "respx>=0.23",
+  "testcontainers[postgres]>=4.15",
+  "schemathesis>=4.32",
+]
+docs = ["diagrams>=0.25"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 120
+extend-exclude = ["apps/*/src/*/migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "S", "ASYNC", "PT", "SIM", "PERF", "RUF", "DTZ", "TRY", "FAST"]
+ignore = [
+  "TRY003", "RUF001", "RUF002", "RUF003",  # Persian text in messages and docstrings is intentional
+  "E501", "PT018",     # the formatter keeps code within 120 columns; long strings are Persian copy
+  "S101",     # `assert x is not None` narrows types for mypy in services; tests use assert freely
+  "PERF401", "SIM105", "SIM117", "TRY300", "TRY301", "UP047", "RUF059", "ASYNC109",  # style, no behaviour
+  "N818",     # CoreUnavailable names a condition, not an error class of its own
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106", "S607", "PT011", "PT018"]  # fixtures hold fake secrets; composite asserts read best in tests
+"scripts/*.py" = ["S603", "S607"]
+"deploy/dev/*.py" = ["FAST002"]  # the dev stand-ins are throwaway
+"docs/diagrams/*.py" = ["S310"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["tik_api", "tik_checks", "tik_common"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = ["apps/api", "scripts", "apps/api/src", "apps/checks/src", "packages/py-common/src"]
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["testcontainers.*", "testcontainers.community.*", "aiokafka.*", "asyncpg.*", "jsonschema.*", "schemathesis.*", "diagrams.*", "segno.*", "openpyxl.*", "yaml"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*", "tik_common.tests.*", "conftest"]
+disallow_untyped_defs = false  # fixtures and tests read best without annotations
+disallow_incomplete_defs = false
+warn_unused_ignores = false
+warn_return_any = false
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers --strict-config --import-mode=importlib"
+testpaths = ["apps", "packages"]
+markers = [
+  "integration: needs Docker (Testcontainers)",
+  "contract: OpenAPI and Platform API contract tests",
+]
+filterwarnings = [
+  "error",
+  "ignore::DeprecationWarning:testcontainers.*",
+  "ignore::DeprecationWarning:docker.*",
+  # FastAPI itself still imports the old name; remove this line once it no longer does
+  "ignore:The opentelemetry._logs module is deprecated:DeprecationWarning",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["apps/api/src", "apps/checks/src", "packages/py-common/src"]
+omit = ["*/migrations/*", "*/__main__.py"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "@overload"]

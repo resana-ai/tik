@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tik.resana.ai/events/tik.request.status_changed.json",
+  "title": "tik.request.status_changed",
+  "description": "Consent given, declined, expired, cancelled, report ready or delivered.",
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "tenantid",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "format": "uri-reference"
+    },
+    "type": {
+      "const": "tik.request.status_changed"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "tenantid": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data": {
+      "additionalProperties": false,
+      "description": "Consent given, declined, expired, cancelled, report ready or delivered.",
+      "properties": {
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "external_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "External Ref"
+        },
+        "status": {
+          "enum": [
+            "awaiting_consent",
+            "in_progress",
+            "report_ready",
+            "delivered",
+            "expired",
+            "cancelled"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "consented_checks": {
+          "title": "Consented Checks",
+          "type": "integer"
+        },
+        "total_checks": {
+          "title": "Total Checks",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "request_id",
+        "tenant_id",
+        "status",
+        "consented_checks",
+        "total_checks"
+      ],
+      "title": "RequestStatusChanged",
+      "type": "object"
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_01JA6B2C3DEXAMPLE",
+      "source": "https://tik.resana.ai",
+      "type": "tik.request.status_changed",
+      "subject": "vrq_01JA5M3K7P",
+      "time": "2026-10-05T11:02:00Z",
+      "datacontenttype": "application/json",
+      "tenantid": "org_01J7Q4N8HC",
+      "data": {
+        "request_id": "vrq_01JA5M3K7P",
+        "tenant_id": "org_01J7Q4N8HC",
+        "external_ref": "kadr:cand_01J8ZZ4Q2M",
+        "status": "in_progress",
+        "consented_checks": 3,
+        "total_checks": 4
+      }
+    }
+  ]
+}

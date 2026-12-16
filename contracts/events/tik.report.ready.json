@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tik.resana.ai/events/tik.report.ready.json",
+  "title": "tik.report.ready",
+  "description": "The final report, or a new version of it (after a dispute or when a summary arrives).",
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "tenantid",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "format": "uri-reference"
+    },
+    "type": {
+      "const": "tik.report.ready"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "tenantid": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data": {
+      "additionalProperties": false,
+      "description": "The final report, or a new version of it (after a dispute or when a summary arrives).",
+      "properties": {
+        "report_id": {
+          "title": "Report Id",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "external_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "External Ref"
+        },
+        "version": {
+          "title": "Version",
+          "type": "integer"
+        },
+        "reason": {
+          "enum": [
+            "initial",
+            "dispute_resolved",
+            "summary_added",
+            "candidate_response"
+          ],
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "report_id",
+        "request_id",
+        "tenant_id",
+        "version",
+        "reason"
+      ],
+      "title": "ReportReady",
+      "type": "object"
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_01JA6B2C3DEXAMPLE",
+      "source": "https://tik.resana.ai",
+      "type": "tik.report.ready",
+      "subject": "vrq_01JA5M3K7P",
+      "time": "2026-10-05T11:02:00Z",
+      "datacontenttype": "application/json",
+      "tenantid": "org_01J7Q4N8HC",
+      "data": {
+        "report_id": "rpt_01JA6B2C3D",
+        "request_id": "vrq_01JA5M3K7P",
+        "tenant_id": "org_01J7Q4N8HC",
+        "external_ref": "kadr:cand_01J8ZZ4Q2M",
+        "version": 1,
+        "reason": "initial"
+      }
+    }
+  ]
+}

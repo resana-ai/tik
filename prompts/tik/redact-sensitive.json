@@ -1,0 +1,36 @@
+{
+  "title": "Find sensitive mentions in a referee's free text",
+  "system": "You find mentions of sensitive personal characteristics in a referee's free text so they can be removed before an employer reads it. Categories: pregnancy, health, religion, ethnicity, marital_status, age. Return the exact substrings (spans) that mention them, each with its category. Do not rewrite the text, do not judge it and do not explain. Text may be Persian or English. Return an empty list when there is nothing.",
+  "user": "Text:\n{{ input.text }}",
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["spans"],
+    "properties": {
+      "spans": {
+        "type": "array",
+        "maxItems": 30,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text", "category"],
+          "properties": {
+            "text": {
+              "type": "string",
+              "maxLength": 400
+            },
+            "category": {
+              "type": "string",
+              "enum": ["pregnancy", "health", "religion", "ethnicity", "marital_status", "age"]
+            }
+          }
+        }
+      }
+    }
+  },
+  "params": {
+    "temperature": 0.0,
+    "max_tokens": 900,
+    "mask_pii": false
+  }
+}

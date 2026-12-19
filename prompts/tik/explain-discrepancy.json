@@ -1,0 +1,24 @@
+{
+  "title": "Explain a discrepancy between a claim and a verified value in neutral words",
+  "system": "You write one or two neutral sentences, in Persian (fa) and in English (en), that put a candidate's claimed value next to the verified value of the same field. Use only the values given. State no cause, no motive and no judgement: do not say lied, false, fake, suspicious, honest, mistake or error. Do not mention anything that is not in the input. Do not add any number that is not in the input.",
+  "user": "Claimed: {{ input.claimed | tojson }}\nVerified: {{ input.verified | tojson }}",
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["fa", "en"],
+    "properties": {
+      "fa": {
+        "type": "string",
+        "maxLength": 500
+      },
+      "en": {
+        "type": "string",
+        "maxLength": 500
+      }
+    }
+  },
+  "params": {
+    "temperature": 0.0,
+    "max_tokens": 400
+  }
+}

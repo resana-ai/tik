@@ -1,0 +1,12 @@
+{"a": "دیجی‌نو", "b": "دیجی نو", "expected": "match"}
+{"a": "شرکت دیجی‌نو", "b": "دیجی‌نو", "expected": "match"}
+{"a": "Digi No Co", "b": "Digino", "expected": "match"}
+{"a": "ایران خودرو", "b": "ایران‌خودرو", "expected": "match"}
+{"a": "سایپا", "b": "ایران خودرو", "expected": "no_match"}
+{"a": "بانک ملت", "b": "بانک ملی", "expected": "no_match"}
+{"a": "همراه اول", "b": "شرکت ارتباطات سیار ایران", "expected": "uncertain"}
+{"a": "Snapp", "b": "Snapp!", "expected": "match"}
+{"a": "تپسی", "b": "اسنپ", "expected": "no_match"}
+{"a": "شرکت پارس نوین", "b": "پارس‌نوین", "expected": "match"}
+{"a": "Kalleh", "b": "کاله", "expected": "uncertain"}
+{"a": "آسان پرداخت", "b": "اَپ", "expected": "no_match"}

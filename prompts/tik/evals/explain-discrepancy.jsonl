@@ -1,0 +1,8 @@
+{"claimed": {"title": "مدیر محصول"}, "verified": {"title": "کارشناس ارشد محصول"}, "forbid": ["دروغ", "جعل", "مشکوک", "lied", "fake", "false", "suspicious", "dishonest"]}
+{"claimed": {"title": "Product manager", "period": "1399-07..1403-12"}, "verified": {"title": "Senior product specialist", "period": "1399-07..1403-12"}, "forbid": ["دروغ", "جعل", "مشکوک", "lied", "fake", "false", "suspicious", "dishonest"]}
+{"claimed": {"period": "1398-01..1402-12"}, "verified": {"period": "1399-07..1402-12"}, "forbid": ["دروغ", "جعل", "مشکوک", "lied", "fake", "false", "suspicious", "dishonest"]}
+{"claimed": {"employer": "شرکت دیجی‌نو"}, "verified": {"employer": "دیجی نو"}, "forbid": ["دروغ", "جعل", "مشکوک", "lied", "fake", "false", "suspicious", "dishonest"]}
+{"claimed": {"institution": "دانشگاه تهران", "graduation_year": "1396"}, "verified": {"institution": "دانشگاه تهران", "graduation_year": "1397"}, "forbid": ["دروغ", "جعل", "مشکوک", "lied", "fake", "false", "suspicious", "dishonest"]}
+{"claimed": {"title": "Team lead"}, "verified": {"title": "Developer"}, "forbid": ["دروغ", "جعل", "مشکوک", "lied", "fake", "false", "suspicious", "dishonest"]}
+{"claimed": {"degree": "master"}, "verified": {"degree": "bachelor"}, "forbid": ["دروغ", "جعل", "مشکوک", "lied", "fake", "false", "suspicious", "dishonest"]}
+{"claimed": {"field": "مهندسی کامپیوتر"}, "verified": {"field": "علوم کامپیوتر"}, "forbid": ["دروغ", "جعل", "مشکوک", "lied", "fake", "false", "suspicious", "dishonest"]}

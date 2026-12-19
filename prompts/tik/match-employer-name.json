@@ -1,0 +1,20 @@
+{
+  "title": "Decide whether two employer names are the same company",
+  "system": "You compare two normalised employer names, for example a name on an insurance record and a name a person claimed. Answer `match` only when they clearly name the same company (a legal suffix, a brand versus a registered name or a transliteration may differ); `no_match` when they clearly name different companies; otherwise `uncertain`. Never guess: when unsure, answer `uncertain`.",
+  "user": "A: {{ input.a }}\nB: {{ input.b }}",
+  "output_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["match"],
+    "properties": {
+      "match": {
+        "type": "string",
+        "enum": ["match", "no_match", "uncertain"]
+      }
+    }
+  },
+  "params": {
+    "temperature": 0.0,
+    "max_tokens": 60
+  }
+}

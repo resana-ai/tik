@@ -1,0 +1,439 @@
+{
+  "meta": {
+    "name": "Tik",
+    "title": "Tik: your verification, your consent",
+    "description": "Agree or decline each check, add your details and answer a reference request, from your phone."
+  },
+  "shell": {
+    "name": "Tik",
+    "skip": "Skip to the content",
+    "otherLanguage": "Persian",
+    "official": "The official address of Tik is",
+    "officialNote": "Tik never asks you for money or for card details.",
+    "privacy": "Privacy and your rights"
+  },
+  "home": {
+    "title": "Tik",
+    "body": "Open the link you were sent by text message, e-mail or Telegram. It takes you to your own consent page, reference form or employment confirmation.",
+    "hint": "There is nothing to do on this page without that link.",
+    "authFailed": "Signing in did not work. Open your link again and try once more.",
+    "promiseTitle": "What we promise",
+    "promise1": "Nothing runs until you agree to that exact check, and you can withdraw at any time.",
+    "promise2": "We never ask you for money, a card number or a password.",
+    "promise3": "Your national code, date of birth and card photo are never shown to an employer.",
+    "promise4": "A referee or an HR contact needs no account and can answer in about five minutes.",
+    "walletNote": "Your wallet of verified credentials is at"
+  },
+  "problems": {
+    "generic": {
+      "title": "That did not work",
+      "body": "Nothing was changed. Check what you typed and try again in a moment."
+    },
+    "nothing-chosen": {
+      "title": "Choose at least one check",
+      "body": "Allow or decline at least one check. You can leave the rest for later."
+    },
+    "expired": {
+      "title": "That step timed out",
+      "body": "For your safety a code step lasts ten minutes. Start again."
+    },
+    "bad-code": {
+      "title": "That code is not right",
+      "body": "Check the digits or ask for a new code."
+    },
+    "otp-rate-limited": {
+      "title": "Too many tries",
+      "body": "Wait a little before asking for another code."
+    },
+    "consent-required": {
+      "title": "We need your consent first",
+      "body": "Nothing can run for a check you have not agreed to."
+    },
+    "token-invalid": {
+      "title": "This link no longer works",
+      "body": "It may have expired, been used or been withdrawn. Ask whoever sent it for a new one."
+    },
+    "upload-failed": {
+      "title": "The photo did not go through",
+      "body": "Check your connection and send it again."
+    },
+    "document-required": {
+      "title": "A document is needed",
+      "body": "Add a photo of the document."
+    },
+    "reference-limit": {
+      "title": "Two to five referees",
+      "body": "Fill in at least two referees and no more than five."
+    },
+    "referee-is-candidate": {
+      "title": "A referee must be someone else",
+      "body": "The contact you gave is your own."
+    },
+    "validation-error": {
+      "title": "Something is missing or wrong",
+      "body": "Check the fields and try again."
+    },
+    "invalid-national-id": {
+      "title": "That national code is not valid",
+      "body": "Check the ten digits."
+    },
+    "invalid-contact": {
+      "title": "That contact is not valid",
+      "body": "Use an Iranian mobile number or an e-mail address."
+    },
+    "identity-attempts-exceeded": {
+      "title": "Too many identity checks",
+      "body": "Three are allowed in 24 hours and five in a month. Try again later."
+    },
+    "step-up-required": {
+      "title": "A fresh code is needed",
+      "body": "Ask for a new code and enter it."
+    },
+    "invalid-transition": {
+      "title": "This is not possible now",
+      "body": "The check is not waiting for this any more."
+    },
+    "provider-unavailable": {
+      "title": "The source is not answering",
+      "body": "Your check waits and carries on by itself. You do not need to do anything."
+    },
+    "unreachable": {
+      "title": "We could not reach Tik",
+      "body": "Check your connection and try again."
+    },
+    "forbidden": {
+      "title": "Not allowed",
+      "body": "This belongs to another person."
+    },
+    "consent-revoked": {
+      "title": "Consent was withdrawn",
+      "body": "This can no longer be used."
+    }
+  },
+  "code": {
+    "sentTo": "We sent a code to",
+    "label": "One-time code",
+    "hint": "Six digits. Persian or English digits are fine.",
+    "back": "Go back"
+  },
+  "kinds": {
+    "identity": "Identity",
+    "degree": "Degree",
+    "employment": "Work history",
+    "certificate": "Certificate",
+    "reference": "References"
+  },
+  "status": {
+    "pending_consent": "Waiting for your answer",
+    "consented": "You agreed",
+    "awaiting_input": "Waiting for your details",
+    "queued": "Queued",
+    "in_progress": "Being checked",
+    "awaiting_provider": "Waiting for the source",
+    "manual_review": "Being reviewed by a person",
+    "completed": "Done",
+    "disputed": "Under dispute",
+    "declined": "You declined",
+    "cancelled": "Cancelled",
+    "expired": "Expired",
+    "fulfilled_by_credential": "Shared from your wallet",
+    "invited": "Invited",
+    "opened": "Opened",
+    "submitted": "Answered",
+    "bounced": "Message not delivered",
+    "flagged": "Answered",
+    "excluded": "Answered"
+  },
+  "invite": {
+    "whoAsks": "This organisation asks to verify you:",
+    "asks": "It wants to check you {purpose}.",
+    "forRole": "The role: {role}.",
+    "validUntil": "Link expires {date} (Tehran time).",
+    "purposes": {
+      "pre_employment": "before hiring",
+      "contractor_engagement": "before engaging you as a contractor",
+      "onboarding": "as you join"
+    },
+    "phishingTitle": "Make sure this is Tik",
+    "phishingBody": "The address in your browser should read {domain}. Tik never asks for money, card details or passwords. If something looks different, close the page.",
+    "closedTitle": "This request is closed",
+    "closedBody": "It expired or was cancelled, so nothing will be checked and nothing was charged.",
+    "checksTitle": "The checks",
+    "whatItSays": "What exactly you agree to",
+    "giveDetails": "Add my details",
+    "manageReferees": "Add or follow my referees",
+    "withdraw": "Withdraw my consent",
+    "decideTitle": "Your decision",
+    "agreeTo": "I agree to the check: {check}",
+    "eachSeparately": "Only the checks you allow can start. You can return to this link to decide on pending checks until it expires.",
+    "sendCode": "Send me a code to confirm",
+    "signInBody": "Sign in to choose separately for each check. You will return here.",
+    "signIn": "Sign in with Resana",
+    "declineAll": "I decline everything",
+    "codeTitle": "Confirm with a code",
+    "codeBody": "Review each decision before entering your code. Only the checks marked Allow receive your consent.",
+    "giveConsent": "Confirm these decisions",
+    "revokeCodeTitle": "Confirm that you withdraw",
+    "revokeConfirm": "Withdraw my consent",
+    "goneTitle": "This link no longer works",
+    "goneBody": "It may have expired, been used or been withdrawn. Ask whoever sent it for a new one.",
+    "done": {
+      "consent": "Thank you. Your consent is recorded and the checks you agreed to will start.",
+      "declined": "You declined. Nothing will be checked and nothing was charged.",
+      "revoked": "Your consent is withdrawn. Running checks stop and the employer loses access to the report.",
+      "fulfilled": "Done: the credential from your wallet was used instead of a new check.",
+      "declineSelected": "Your declines are recorded. Other checks are unchanged."
+    },
+    "recipient": "Only results you authorize go to {organization}.",
+    "later": "Decide later",
+    "agree": "Allow",
+    "decline": "Decline"
+  },
+  "photo": {
+    "hint": "A clear photo, all four edges in view. It is made smaller on your phone before it is sent.",
+    "ready": "Ready: {kb} KB."
+  },
+  "checkInput": {
+    "title": {
+      "identity": "Verify your identity",
+      "degree": "Your degree",
+      "employment": "Your work history",
+      "certificate": "Your certificate"
+    },
+    "back": "Back to the request",
+    "doneTitle": "Received",
+    "next": {
+      "queued": "We started the check. You will be told when it is done.",
+      "manual_review": "A person at Tik will review it. You will be told when it is done.",
+      "waiting_for_source": "We asked the source and are waiting for its answer. You do not need to do anything.",
+      "referees": "Now add your referees.",
+      "done": "All done.",
+      "otp": "Almost done.",
+      "work_email_otp": "Almost done."
+    },
+    "notNow": "This check is not waiting for anything from you right now.",
+    "goneTitle": "This request is not available",
+    "goneBody": "The link may have expired or been withdrawn.",
+    "degreeCode": "To ask your university we need your signed permission. This code ties your permission to this document and this university.",
+    "otpCode": "Enter the code we sent.",
+    "confirm": "Confirm",
+    "reuseTitle": "You already have this verified",
+    "reuseBody": "You can share a credential with {organization} for 30 days instead of repeating this check. The employer pays nothing extra. You’ll confirm with a code before anything is shared.",
+    "reuse": "Get a code for {title}",
+    "reuseCode": "Enter the code to share {title} with {organization} for 30 days.",
+    "disclosure": {
+      "identity": "Includes your Persian and English names and confirmation that your national ID was verified.",
+      "degree": "Includes the institution, degree, field and graduation year.",
+      "employment": "Includes your employer, job title and start and end dates.",
+      "certificate": "Includes the certificate name, issuer, issue date and expiry date.",
+      "reference": "Includes the summary points and counts of invited and completed references."
+    },
+    "identityIntro": "We ask a licensed provider whether this national code and this mobile number belong to the same person. The national code is kept only until the check ends.",
+    "nationalId": "National code",
+    "nationalIdHint": "Ten digits.",
+    "mobile": "Mobile number",
+    "mobileHint": "Registered in your name. Empty means the number of your Resana account.",
+    "nameEn": "Your name in English letters (optional)",
+    "nameEnHint": "As on your passport, if you have one.",
+    "cardFront": "Front of your national card",
+    "cardBack": "Back of your national card",
+    "university": "University",
+    "level": "Level",
+    "levels": {
+      "bachelor": "Bachelor's",
+      "master": "Master's",
+      "doctorate": "Doctorate",
+      "associate": "Associate",
+      "professional_doctorate": "Professional doctorate",
+      "diploma": "Diploma"
+    },
+    "field": "Field of study",
+    "graduationYear": "Year of graduation",
+    "jalaliHint": "Jalali year, for example 1399.",
+    "degreeNumber": "Degree number (optional)",
+    "abroad": "The degree is from outside Iran",
+    "degreeDocument": "A photo of the degree or the temporary certificate",
+    "authorizationNote": "The next step is a code. It is your signed permission for Tik to ask the university.",
+    "employer": "Employer",
+    "jobTitle": "Job title",
+    "from": "From",
+    "to": "To",
+    "year": "Jalali year",
+    "month": "Month",
+    "current": "I still work here",
+    "engagement": "Type of work",
+    "engagements": {
+      "employee": "Employee",
+      "contractor": "Contractor",
+      "freelance": "Freelance",
+      "intern": "Intern"
+    },
+    "method": "How should we check?",
+    "methods": {
+      "work_email": "A code to my work e-mail",
+      "employer_confirmation": "Ask the employer's HR",
+      "insurance_document": "My social-insurance record",
+      "client_document": "A contract or invoice from a client"
+    },
+    "workEmail": "Work e-mail",
+    "workEmailHint": "It must be on your employer's own domain, not a public one.",
+    "hrContact": "An HR contact, if you know one",
+    "hrHint": "Only a hint. Tik also finds HR on its own.",
+    "employmentDocument": "A document (insurance record, contract or invoice)",
+    "certName": "Name of the certificate",
+    "issuer": "Issuer",
+    "issuedOn": "Issued on",
+    "expiresOn": "Expires on (if it does)",
+    "verificationRef": "The issuer's verification link or id",
+    "verificationRefHint": "Either this or a document is needed.",
+    "certDocument": "A photo of the certificate",
+    "send": "Send"
+  },
+  "references": {
+    "title": "Your referees",
+    "intro": "Two to five people who can speak about your work. Each gets a short form to fill on their phone, and each decides for themselves whether to answer.",
+    "notNowTitle": "No referees are needed",
+    "notNowBody": "This request does not include a reference check yet, or you have not agreed to it.",
+    "done": {
+      "added": "The invitations are on their way.",
+      "fixed": "We will try that contact again."
+    },
+    "yourReferees": "Where they stand",
+    "relationships": {
+      "manager": "Manager",
+      "peer": "Colleague",
+      "report": "Someone I managed",
+      "client": "Client"
+    },
+    "bounced": "The message did not reach this person. Give another way to reach them.",
+    "newContact": "Another mobile number or e-mail",
+    "fix": "Try again",
+    "answersPrivate": "You see only whether each person has answered, never what they wrote.",
+    "rules": "A referee cannot be you, and each one needs a mobile number or e-mail of their own.",
+    "referee": "Referee {n}",
+    "optional": "optional",
+    "name": "Name",
+    "relationship": "Who are they to you",
+    "company": "Company",
+    "contact": "Mobile or e-mail",
+    "contactHint": "The invitation goes here.",
+    "send": "Send the invitations",
+    "back": "Back to the request"
+  },
+  "notice": {
+    "title": "A notice before a decision",
+    "body": "The employer says a result may lead to a decision against you. You may explain until {date}. Your words are added to the next version of the report.",
+    "yourWords": "Your explanation",
+    "hint": "Write what you want the employer to read next to the result.",
+    "send": "Send my explanation",
+    "sent": "Your explanation was sent.",
+    "closed": "This notice is closed.",
+    "back": "Back to the request",
+    "goneTitle": "This notice is not available",
+    "goneBody": "The link may have expired."
+  },
+  "referee": {
+    "title": "A short reference for {name}",
+    "aCandidate": "a candidate",
+    "askedBy": "{org} asked for it.",
+    "askedByCandidate": "The person asked for it for their own wallet.",
+    "fiveMinutes": "It takes about five minutes on your phone.",
+    "validUntil": "The link works until {date}.",
+    "readersOrg": "Only the organisation that asked reads your answers. The candidate sees only that you answered.",
+    "readersCandidate": "Only a short summary can appear in their wallet, and only if you agree below. They never see your own words.",
+    "finished": {
+      "submitted": {
+        "title": "Thank you",
+        "body": "Your answers were sent. You do not need to do anything else."
+      },
+      "declined": {
+        "title": "Understood",
+        "body": "We noted that you did not answer. There is no consequence for the candidate."
+      }
+    },
+    "goneTitle": "This link no longer works",
+    "goneBody": "It may have expired or already been used.",
+    "draftSaved": "Saved. You can close this page and come back to the same link.",
+    "consentTitle": "How your answers are used",
+    "consent": "I agree that my answers are used as described above.",
+    "shareSummary": "I agree that a short summary of my answers, without my name, may be shown in the candidate's wallet.",
+    "submit": "Send my answers",
+    "saveDraft": "Save and continue later",
+    "codeTitle": "Confirm it is you",
+    "continue": "Continue",
+    "beforeTitle": "First, a code",
+    "beforeBody": "We send a one-time code to {contact}, the contact the candidate gave, so only you can answer.",
+    "sendCode": "Send me the code",
+    "decline": "I do not want to answer",
+    "declineNote": "Declining has no consequence for the candidate. It is only recorded as not answered."
+  },
+  "hr": {
+    "title": "Confirm a work history",
+    "question": "Did {name} work at {employer}?",
+    "aPerson": "this person",
+    "oneMinute": "This takes about a minute.",
+    "validUntil": "The link works until {date}.",
+    "onlyAsked": "We ask only for the job title, the period and the kind of work. We do not ask about performance, pay, why they left or whether you would hire again.",
+    "theyClaim": "What the candidate says",
+    "claimTitle": "Title",
+    "claimPeriod": "Period",
+    "yourAnswer": "Your answer",
+    "responses": {
+      "confirmed": "That is correct",
+      "corrected": "Partly: here is the correct information",
+      "denied": "That is not correct",
+      "no_record": "We have no record of this person"
+    },
+    "fillIfCorrected": "Fill these only if something differs.",
+    "realTitle": "Correct title",
+    "from": "From (Jalali year and month)",
+    "to": "To (leave empty if it continues)",
+    "year": "Jalali year",
+    "month": "Month",
+    "engagement": "Type of work",
+    "engagements": {
+      "employee": "Employee",
+      "contractor": "Contractor",
+      "freelance": "Freelance",
+      "intern": "Intern"
+    },
+    "consentTitle": "How your answer is used",
+    "submit": "Send my answer",
+    "codeTitle": "Confirm it is you",
+    "continue": "Continue",
+    "beforeBody": "We send a one-time code to your work e-mail so that only the company can answer.",
+    "sendCode": "Send me the code",
+    "doneTitle": "Thank you",
+    "doneBody": "Your answer was sent. You do not need to do anything else.",
+    "goneTitle": "This link no longer works",
+    "goneBody": "It may have expired or already been used."
+  },
+  "privacy": {
+    "title": "Privacy and your rights",
+    "intro": "For candidates, referees and HR contacts. You do not need an account to use these rights.",
+    "whoAsks": {
+      "title": "Who asks",
+      "body": "An organisation asks Tik to check something about a candidate, or the candidate asks for their own wallet. Every page shows who is asking and the official address of Tik."
+    },
+    "whatWeKeep": {
+      "title": "What we keep and for how long",
+      "body": "A national code is kept only until the check ends, at most 72 hours, then only a one-way fingerprint remains. A card photo is deleted within 24 hours. Referees' contact details are deleted 30 days after the last answer, and their answers after at most 12 months. We never keep a provider's raw answer."
+    },
+    "whoSees": {
+      "title": "Who sees what",
+      "body": "A referee's answers are read only by the organisation that asked. HR confirmations show only the title, the period and the kind of work. A candidate never sees a referee's words, and no employer ever sees a national code, a date of birth or a photo."
+    },
+    "yourRights": {
+      "title": "Your rights",
+      "body": "A candidate can withdraw consent at any time, get their own copy of a report, explain before a negative decision and dispute a result. We answer a dispute within five working days."
+    },
+    "noAccount": {
+      "title": "If you are a referee or an HR contact",
+      "body": "You can decline with one tap and nothing follows for the candidate. To have your answer erased, or to see what we hold, write to the address below and name the link you were sent."
+    },
+    "contact": {
+      "title": "Contact",
+      "body": "privacy@tik.resana.ai. We reply within five working days."
+    }
+  }
+}

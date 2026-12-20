@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@import "@resana/ui/styles.css";
+
+/* Product-specific utilities go below; tokens and components come from @resana/ui. */
+.portal-language button {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+}
+
+.portal-language [data-language-wait] {
+  opacity: 0.65;
+}
+
+.portal-language:has(noscript a) [data-language-wait] {
+  display: none;
+}

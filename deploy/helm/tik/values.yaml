@@ -1,0 +1,253 @@
+# Override these defaults with an environment-specific values file.
+# values.schema.json validates the merged values.
+
+environment: production
+team: tik
+
+image:
+  registry: ghcr.io
+  repository: resana-ai/tik
+  tag: "" # defaults to .Chart.AppVersion
+  digests: {}
+  requireDigests: false
+  pullPolicy: IfNotPresent
+
+host: tik.resana.ai
+gateway: { name: public, namespace: envoy-gateway-system, sectionName: https }
+
+kafka:
+  bootstrap: kafka-bootstrap.kafka.svc:9092
+
+components:
+  # tik-web: the employer panel, the wallet, the public verify pages and the staff console on the product host.
+  # Pages of the verify surface are server-rendered and readable without JavaScript.
+  web:
+    enabled: true
+    port: 3000
+    path: /
+    replicas: 2
+    env:
+      # Kubernetes sets HOSTNAME to the pod name, and Next's standalone server listens on it
+      HOSTNAME: "0.0.0.0"
+      OIDC_CLIENT_ID: tik-web
+    resources: { requests: { cpu: 100m, memory: 192Mi }, limits: { memory: 384Mi } }
+    autoscaling: { enabled: true, minReplicas: 2, maxReplicas: 8, targetCPU: 70 }
+    pdb: { minAvailable: 1 }
+    probes: { liveness: /api/healthz, readiness: /api/healthz }
+    ingressFrom: [gateway]
+    egressTo: [api, identity, core, otel]
+  # tik-portal: consent, details, referee and HR forms on their own short host (the links in messages).
+  # Server-rendered, almost no client JavaScript (ADR 0007); the official domain is on every page.
+  portal:
+    enabled: true
+    port: 3000
+    host: portal.tik.resana.ai
+    path: /
+    replicas: 3
+    env:
+      APP_URL: https://portal.tik.resana.ai # gitops sets the environment's portal host
+      WEB_URL: https://tik.resana.ai
+      OIDC_CLIENT_ID: tik-portal
+      HOSTNAME: "0.0.0.0"
+    resources: { requests: { cpu: 150m, memory: 192Mi }, limits: { memory: 384Mi } }
+    autoscaling: { enabled: true, minReplicas: 3, maxReplicas: 16, targetCPU: 65 }
+    pdb: { minAvailable: 2 }
+    probes: { liveness: /api/healthz, readiness: /api/healthz }
+    ingressFrom: [gateway]
+    egressTo: [api, identity, otel]
+  api:
+    enabled: true
+    port: 8000
+    path: /api
+    rewritePrefix: / # FastAPI runs with root_path=/api
+    args: ["tik_api"]
+    replicas: 3
+    resources: { requests: { cpu: 250m, memory: 256Mi }, limits: { memory: 512Mi } }
+    autoscaling: { enabled: true, minReplicas: 3, maxReplicas: 20, targetCPU: 65 }
+    pdb: { minAvailable: 2 }
+    probes: { liveness: /livez, readiness: /readyz, startup: /livez }
+    metrics: true
+    ingressFrom: [gateway, web, portal, checks, monitoring]
+    egressTo: [postgres, valkey, kafka, core, identity, otel]
+  # tik-checks: provider adapters, name matching, document and employment flows and the referee loop (spec: tik-checks
+  # with the tik-references module). It reads work from the API's internal routes; only it reaches the providers.
+  checks:
+    enabled: true
+    image: checks
+    port: 8901
+    args: ["tik_checks"]
+    env:
+      TIK_CHECKS_API_URL: "http://{{ .Release.Name }}-api:8000"
+      TIK_CHECKS_ALLOW_SANDBOX: "false"
+    replicas: 2
+    resources: { requests: { cpu: 150m, memory: 192Mi }, limits: { memory: 384Mi } }
+    keda: { enabled: true, minReplicas: 2, maxReplicas: 10, cpu: 70 }
+    pdb: { minAvailable: 1 }
+    probes: { liveness: /livez, readiness: /readyz }
+    metrics: true
+    terminationGracePeriodSeconds: 60
+    ingressFrom: [monitoring]
+    egressTo: [api, core, identity, providers, otel]
+  # The transactional outbox: product events to Kafka as CloudEvents (tik.*), audit records to Core's hash chain.
+  relay:
+    enabled: true
+    image: api
+    args: ["tik_api.events.relay"]
+    replicas: 1
+    resources: { requests: { cpu: 50m, memory: 160Mi }, limits: { memory: 320Mi } }
+    terminationGracePeriodSeconds: 30
+    ingressFrom: []
+    egressTo: [postgres, kafka, core, identity, otel]
+  # Core and product events (core.*), idempotent through processed_events; KEDA follows the lag.
+  consumer:
+    enabled: true
+    image: api
+    args: ["tik_api.events.consumer"]
+    replicas: 1
+    resources: { requests: { cpu: 100m, memory: 192Mi }, limits: { memory: 384Mi } }
+    keda:
+      {
+        enabled: true,
+        minReplicas: 1,
+        maxReplicas: 4,
+        topic: core.message,
+        consumerGroup: tik-api,
+        lagThreshold: "100",
+      }
+    terminationGracePeriodSeconds: 30
+    ingressFrom: []
+    egressTo: [postgres, kafka, core, identity, otel]
+
+# One CronJob per row of the spec's "background jobs" table (python -m <module>); every job is idempotent, so a rerun
+# after a crash changes nothing twice. The dev scheduler (tik_api.jobs.scheduler) runs them all on one process locally.
+cronJobs:
+  - { name: expire-links, schedule: "*/15 * * * *", args: ["tik_api.jobs.expire_links"] }
+  - { name: sla, schedule: "*/15 * * * *", args: ["tik_api.jobs.sla"] }
+  - { name: consents, schedule: "*/5 * * * *", args: ["tik_api.jobs.consents"] }
+  - { name: resume-waiting, schedule: "*/5 * * * *", args: ["tik_api.jobs.resume_waiting"] }
+  - { name: status-lists, schedule: "*/5 * * * *", args: ["tik_api.jobs.status_lists"] }
+  - { name: reminders, schedule: "7 * * * *", args: ["tik_api.jobs.reminders"] }
+  - { name: retention, schedule: "17 * * * *", args: ["tik_api.jobs.retention"] }
+  - { name: metering, schedule: "37 * * * *", args: ["tik_api.jobs.metering"] }
+  - { name: credential-reminders, schedule: "30 5 * * *", args: ["tik_api.jobs.credential_reminders"] }
+  - { name: pii-scan, schedule: "0 3 * * *", args: ["tik_api.jobs.pii_scan"] }
+  - { name: provider-costs, schedule: "0 4 * * *", args: ["tik_api.jobs.provider_costs"] }
+
+migrations:
+  enabled: true
+  component: api
+  args: ["tik_api.migrate", "upgrade", "head"]
+
+jobResources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 512Mi } }
+
+smokeTest:
+  component: api
+
+# Non-secret settings shared by every component (values may use templates).
+config:
+  TIK_ENV: '{{ .Values.environment | replace "production" "prod" }}'
+  TIK_ROOT_PATH: /api
+  TIK_PUBLIC_URL: "https://{{ .Values.host }}"
+  TIK_PORTAL_URL: "https://{{ .Values.components.portal.host }}"
+  TIK_CREDENTIALS_BASE_URL: "https://{{ .Values.host }}/api"
+  TIK_ISSUER_HOST: "{{ .Values.host }}"
+  TIK_REDIS_URL: redis://valkey.valkey.svc:6379/0
+  TIK_KAFKA_BOOTSTRAP: "{{ .Values.kafka.bootstrap }}"
+  # Resana Core v2 is the only authorization server (one origin for OAuth, pages and the API)
+  TIK_OIDC_ISSUER: https://core.resana.ai
+  TIK_OIDC_JWKS_URL: https://core.resana.ai/.well-known/jwks.json
+  TIK_OIDC_AUDIENCE: tik
+  TIK_PLATFORM_MODE: http
+  TIK_PLATFORM_API_URL: https://core.resana.ai/platform/v1
+  TIK_PLATFORM_TOKEN_URL: https://core.resana.ai/oauth/token
+  TIK_PLATFORM_CLIENT_ID: tik
+  TIK_CORE_REGISTER: "false" # the manifest (deploy/resana/product.yaml) is how Core learns about Tik
+  TIK_OTEL_ENDPOINT: http://otel-collector.observability.svc:4318
+  TIK_MCP_ALLOWED_HOSTS: '["{{ .Values.host }}","{{ .Release.Name }}-api.{{ .Release.Namespace }}.svc:8000"]'
+  TIK_CHECKS_PLATFORM_API_URL: https://core.resana.ai/platform/v1
+  TIK_CHECKS_PLATFORM_TOKEN_URL: https://core.resana.ai/oauth/token
+  TIK_CHECKS_PLATFORM_CLIENT_ID: tik
+  API_INTERNAL_URL: "http://{{ .Release.Name }}-api:8000"
+  APP_URL: "https://{{ .Values.host }}"
+  OIDC_ISSUER: https://core.resana.ai
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability.svc:4318
+
+# Vault KV path read by External Secrets: TIK_SECRET_KEY, TIK_INTERNAL_TOKEN, TIK_ISSUER_KEY_PEM,
+# TIK_PLATFORM_CLIENT_SECRET, TIK_CHECKS_INTERNAL_TOKEN, TIK_CHECKS_PLATFORM_CLIENT_SECRET, SESSION_SECRET,
+# TIK_CHECKS_PROVIDERS (the licensed providers' keys), pg_username, pg_password.
+secrets:
+  store: vault
+  storeKind: ClusterSecretStore
+  path: products/tik
+  refreshInterval: 1h
+  databaseUrlKey: TIK_DATABASE_URL
+
+postgres:
+  enabled: true
+  instances: 3
+  storage: 50Gi
+  database: tik
+  owner: tik
+  poolerInstances: 2
+  parameters: { max_connections: "200", shared_buffers: "1GB" }
+  backups: { enabled: true, objectStore: tik-backups }
+
+networkPolicy:
+  enabled: true
+  monitoringNamespace: monitoring
+  # Named egress targets that components list in egressTo (components and "postgres" are built in).
+  targets:
+    kafka:
+      to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kafka } } }]
+      ports: [{ port: 9092, protocol: TCP }]
+    core:
+      to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: core } } }]
+      ports: [{ port: 8000, protocol: TCP }]
+    identity:
+      to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: identity } } }]
+      ports: [{ port: 8080, protocol: TCP }, { port: 443, protocol: TCP }]
+    valkey:
+      to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: valkey } } }]
+      ports: [{ port: 6379, protocol: TCP }]
+    otel:
+      to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: observability } } }]
+      ports: [{ port: 4317, protocol: TCP }, { port: 4318, protocol: TCP }]
+    # Licensed identity providers and public certificate pages, reached by tik-checks only; gitops narrows the
+    # CIDRs to the contracted providers per environment (no raw internet from the API).
+    providers:
+      to: [{ ipBlock: { cidr: 0.0.0.0/0, except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16] } }]
+      ports: [{ port: 443, protocol: TCP }]
+  jobEgressTo: [postgres, kafka, core, identity, otel, api]
+
+# Production canary for the API and both web apps (gitops turns this on per environment).
+rollouts:
+  enabled: false
+  components: [api, web, portal]
+  prometheus: http://prometheus.monitoring.svc:9090
+
+# SLOs of the spec (section 12), as code (Sloth). {{ .service }} is the component's service name.
+slos:
+  - component: api
+    name: availability
+    objective: 99.9
+    description: Tik API answers without server errors
+    alert: TikApiAvailability
+    runbook: checks-stuck
+    errorQuery: 'sum(rate(http_server_request_duration_seconds_count{service="{{ .service }}",http_response_status_code=~"5.."}[{{ "{{" }}.window{{ "}}" }}]))'
+    totalQuery: 'sum(rate(http_server_request_duration_seconds_count{service="{{ .service }}"}[{{ "{{" }}.window{{ "}}" }}]))'
+  - component: api
+    name: read-latency
+    objective: 95
+    description: 95% of Tik API requests finish within 300 ms (the verify page, status lists and the wallet read)
+    alert: TikApiLatency
+    runbook: core-unavailable
+    errorQuery: 'sum(rate(http_server_request_duration_seconds_count{service="{{ .service }}"}[{{ "{{" }}.window{{ "}}" }}])) - sum(rate(http_server_request_duration_seconds_bucket{service="{{ .service }}",le="0.3"}[{{ "{{" }}.window{{ "}}" }}]))'
+    totalQuery: 'sum(rate(http_server_request_duration_seconds_count{service="{{ .service }}"}[{{ "{{" }}.window{{ "}}" }}]))'
+  - component: checks
+    name: jobs
+    objective: 99.5
+    description: Check runs finish without an unexpected error (a provider that is down is waiting, not failing)
+    alert: TikChecksRuns
+    runbook: provider-outage
+    errorQuery: 'sum(rate(tik_checks_jobs_total{outcome="failed"}[{{ "{{" }}.window{{ "}}" }}]))'
+    totalQuery: 'sum(rate(tik_checks_jobs_total[{{ "{{" }}.window{{ "}}" }}]))'

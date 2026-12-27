@@ -1,0 +1,14 @@
+apiVersion: v2
+name: tik
+description: Tik (تیک) — a Resana product.
+type: application
+version: 0.1.0 # chart version == release version (release-please)
+appVersion: "0.1.0"
+icon: https://raw.githubusercontent.com/resana-ai/tik/main/brand/products/tik/tik-icon-512.png
+home: https://tik.resana.ai
+sources:
+  - https://github.com/resana-ai/tik
+dependencies:
+  - name: resana-service
+    version: "~3.0.0"
+    repository: file://../resana-service # oci://ghcr.io/resana-ai/charts once published

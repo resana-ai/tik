@@ -1,0 +1,169 @@
+# External Resana Core and data services. Use this file alone. See docs/external-core.md.
+name: resana-tik
+
+x-api: &api
+  build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: api } }
+  restart: unless-stopped
+  env_file:
+    - path: "${TIK_EXTRA_ENV_FILE:-./.env.production.local}"
+      required: false
+  environment: &api-env
+    TIK_ENV: "prod"
+    TIK_PORT: "8000"
+    TIK_PLATFORM_MODE: "http"
+    TIK_PUBLIC_URL: "${TIK_WEB_URL:?required}"
+    TIK_PORTAL_URL: "${TIK_PORTAL_URL:?required}"
+    TIK_OIDC_ISSUER: "${CORE_PUBLIC_URL:?required}"
+    TIK_OIDC_JWKS_URL: "${CORE_INTERNAL_URL:?required}/.well-known/jwks.json"
+    TIK_PLATFORM_API_URL: "${CORE_INTERNAL_URL:?required}/platform/v1"
+    TIK_PLATFORM_TOKEN_URL: "${CORE_INTERNAL_URL:?required}/oauth/token"
+    TIK_PLATFORM_CLIENT_ID: "tik"
+    TIK_PLATFORM_CLIENT_SECRET: "${TIK_PLATFORM_CLIENT_SECRET:?required}"
+    TIK_DATABASE_URL: "${TIK_DATABASE_URL:?required}"
+    TIK_REDIS_URL: "${TIK_REDIS_URL:?required}"
+    TIK_KAFKA_BOOTSTRAP: "${KAFKA_BOOTSTRAP:?required}"
+    TIK_SECRET_KEY: "${TIK_SECRET_KEY:?required}"
+    TIK_ISSUER_HOST: "${TIK_ISSUER_HOST:?required}"
+    TIK_CREDENTIALS_BASE_URL: "${TIK_CREDENTIALS_BASE_URL:?required}"
+    TIK_ISSUER_KEY_PEM: "${TIK_ISSUER_KEY_PEM:?required}"
+    TIK_INTERNAL_TOKEN: "${TIK_INTERNAL_TOKEN:?required}"
+    TIK_ALLOW_SANDBOX_PROVIDERS: "false"
+    TIK_VERIFICATION_ENABLED: "${TIK_VERIFICATION_ENABLED:-false}"
+    TIK_OTP_EMAIL_FALLBACK: "false"
+  depends_on:
+    tik-migrate: { condition: service_completed_successfully }
+
+services:
+  tik-migrate:
+    networks:
+      resana-production:
+        aliases: [tik-migrate]
+    build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: api } }
+    command: ["tik_api.migrate", "upgrade", "head"]
+    restart: "no"
+    environment:
+      <<: *api-env
+      TIK_DATABASE_URL: "${TIK_MIGRATION_DATABASE_URL:?required}"
+
+  tik-api:
+    networks:
+      resana-production:
+        aliases: [tik-api]
+    <<: *api
+    command: ["tik_api"]
+    expose: ["8000"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz',timeout=4)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  tik-relay:
+    networks:
+      resana-production:
+        aliases: [tik-relay]
+    <<: *api
+    command: ["tik_api.events.relay"]
+
+  tik-consumer:
+    networks:
+      resana-production:
+        aliases: [tik-consumer]
+    <<: *api
+    command: ["tik_api.events.consumer"]
+
+  tik-scheduler:
+    networks:
+      resana-production:
+        aliases: [tik-scheduler]
+    <<: *api
+    command: ["tik_api.jobs.scheduler"]
+
+  tik-checks:
+    networks:
+      resana-production:
+        aliases: [tik-checks]
+    restart: unless-stopped
+    env_file:
+      - path: "${TIK_EXTRA_ENV_FILE:-./.env.production.local}"
+        required: false
+    build: { context: ., dockerfile: deploy/docker/python.Dockerfile, args: { APP: checks } }
+    command: ["tik_checks"]
+    depends_on:
+      tik-api: { condition: service_healthy }
+    environment:
+      TIK_CHECKS_ENV: "prod"
+      TIK_CHECKS_API_URL: "http://tik-api:8000"
+      TIK_CHECKS_INTERNAL_TOKEN: "${TIK_INTERNAL_TOKEN:?required}"
+      TIK_CHECKS_ALLOW_SANDBOX: "false"
+      TIK_CHECKS_PROVIDERS: "${TIK_CHECKS_PROVIDERS:-[]}"
+      TIK_CHECKS_PLATFORM_API_URL: "${CORE_INTERNAL_URL:?required}/platform/v1"
+      TIK_CHECKS_PLATFORM_TOKEN_URL: "${CORE_INTERNAL_URL:?required}/oauth/token"
+      TIK_CHECKS_PLATFORM_CLIENT_ID: "tik"
+      TIK_CHECKS_PLATFORM_CLIENT_SECRET: "${TIK_PLATFORM_CLIENT_SECRET:?required}"
+
+  tik-web:
+    networks:
+      resana-production:
+        aliases: [tik-web]
+    build: { context: ., dockerfile: deploy/docker/next.Dockerfile, args: { APP: web } }
+    restart: unless-stopped
+    expose: ["3000"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:3000/api/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+    depends_on:
+      tik-api: { condition: service_healthy }
+    environment:
+      API_INTERNAL_URL: "http://tik-api:8000"
+      APP_URL: "${TIK_WEB_URL:?required}"
+      PORTAL_URL: "${TIK_PORTAL_URL:?required}"
+      RESANA_RENEWAL_REDIS_URL: "${RESANA_RENEWAL_REDIS_URL:-}"
+      RESANA_RENEWAL_SECRET: "${TIK_RENEWAL_SECRET:-}"
+      OIDC_ISSUER: "${CORE_INTERNAL_URL:?required}"
+      OIDC_PUBLIC_ISSUER: "${CORE_PUBLIC_URL:?required}"
+      OIDC_CLIENT_ID: "tik-web"
+      SESSION_SECRET: "${TIK_WEB_SESSION_SECRET:?required}"
+      RESANA_COPILOT_URL: "${CORE_PUBLIC_URL:?required}/copilot"
+
+  tik-portal:
+    networks:
+      resana-production:
+        aliases: [tik-portal]
+    build:
+      context: .
+      dockerfile: deploy/docker/next.Dockerfile
+      args:
+        APP: portal
+        APP_URL: "${TIK_PORTAL_URL:?required}"
+    restart: unless-stopped
+    expose: ["3000"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "4", "-O", "/dev/null", "http://127.0.0.1:3000/api/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+    depends_on:
+      tik-api: { condition: service_healthy }
+    environment:
+      API_INTERNAL_URL: "http://tik-api:8000"
+      APP_URL: "${TIK_PORTAL_URL:?required}"
+      WEB_URL: "${TIK_WEB_URL:?required}"
+      OIDC_ISSUER: "${CORE_INTERNAL_URL:?required}"
+      OIDC_PUBLIC_ISSUER: "${CORE_PUBLIC_URL:?required}"
+      OIDC_CLIENT_ID: "tik-portal"
+      SESSION_SECRET: "${TIK_PORTAL_SESSION_SECRET:?required}"
+
+networks:
+  # Coolify reads the network name before environment expansion. Override with a second YAML file.
+  resana-production:
+    name: resana-production
+    external: true

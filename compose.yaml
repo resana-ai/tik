@@ -1,0 +1,149 @@
+# `make dev`: the whole product on a laptop: the API with an in-process stand-in for Core and a mock "Sign in with
+# Resana", the checks worker, the panel and the portal, and Postgres, Valkey and Redpanda. The Playwright suites run
+# against it. Docker Hub images come through ${MIRROR} (a proxy inside Iran).
+# Host ports: panel 3900, portal 3910, API 8900 (override WEB_PORT, PORTAL_PORT, API_PORT, PG_PORT) so several Resana
+# products run side by side. The live run on the shared Resana stack does not use this file (README "Run it").
+name: tik
+
+x-python: &python
+  build:
+    context: .
+    dockerfile: deploy/docker/python.Dockerfile
+    args: { APP: api, MIRROR: "${MIRROR:-docker.io}" }
+  image: tik/api:dev
+  env_file: [.env.dev]
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+    valkey: { condition: service_healthy }
+    redpanda: { condition: service_healthy }
+
+services:
+  migrate:
+    build:
+      context: .
+      dockerfile: deploy/docker/python.Dockerfile
+      args: { APP: api, MIRROR: "${MIRROR:-docker.io}" }
+    image: tik/api:dev
+    env_file: [.env.dev]
+    command: ["tik_api.migrate", "upgrade", "head"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api: # real API and routes; Core's role played by the in-process stand-in, the sign-in by deploy/dev/mock_oidc.py
+    <<: *python
+    entrypoint: ["python"]
+    command: ["/dev/dev_api.py"]
+    environment:
+      TIK_PORT: "8000"
+      TIK_OIDC_ISSUER: http://localhost:${API_PORT:-8900}/oidc
+    volumes: ["./deploy/dev:/dev:ro"]
+    ports: ["${API_PORT:-8900}:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz')"]
+      interval: 5s
+      retries: 30
+    develop:
+      watch:
+        - { action: rebuild, path: apps/api/src }
+        - { action: rebuild, path: packages/py-common/src }
+
+  relay: # the outbox: events to Kafka as CloudEvents
+    <<: *python
+    command: ["tik_api.events.relay"]
+
+  consumer: # Core's and Tik's own events from Kafka
+    <<: *python
+    command: ["tik_api.events.consumer"]
+
+  scheduler: # every job of the CronJobs on one process (expiry, reminders, retention, status lists, metering...)
+    <<: *python
+    command: ["tik_api.jobs.scheduler"]
+
+  checks: # provider adapters (sandbox here), documents, employment and the referee loop
+    build:
+      context: .
+      dockerfile: deploy/docker/python.Dockerfile
+      args: { APP: checks, MIRROR: "${MIRROR:-docker.io}" }
+    image: tik/checks:dev
+    command: ["tik_checks"]
+    environment:
+      TIK_CHECKS_API_URL: http://api:8000
+      TIK_CHECKS_ENV: dev
+      TIK_CHECKS_INTERNAL_TOKEN: dev-only-internal-token-for-the-e2e-profile-00
+      TIK_CHECKS_ALLOW_SANDBOX: "true"
+    depends_on:
+      api: { condition: service_healthy }
+
+  web: # the employer panel, the wallet and the verify pages
+    build:
+      context: .
+      dockerfile: deploy/docker/next.Dockerfile
+      args: { APP: web, MIRROR: "${MIRROR:-docker.io}" }
+    image: tik/web:dev
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      ENVIRONMENT: development
+      APP_URL: http://localhost:${WEB_PORT:-3900}
+      OIDC_ISSUER: http://api:8000/oidc
+      OIDC_PUBLIC_ISSUER: http://localhost:${API_PORT:-8900}/oidc
+      OIDC_CLIENT_ID: tik-web
+      SESSION_SECRET: dev-only-session-secret-dev-only-session
+    ports: ["${WEB_PORT:-3900}:3000"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/healthz"]
+      interval: 5s
+      retries: 30
+    depends_on:
+      api: { condition: service_healthy }
+
+  portal: # consent, details, referee and HR forms
+    build:
+      context: .
+      dockerfile: deploy/docker/next.Dockerfile
+      args: { APP: portal, MIRROR: "${MIRROR:-docker.io}" }
+    image: tik/portal:dev
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      ENVIRONMENT: development
+      APP_URL: http://localhost:${PORTAL_PORT:-3910}
+      WEB_URL: http://localhost:${WEB_PORT:-3900}
+      OIDC_ISSUER: http://api:8000/oidc
+      OIDC_PUBLIC_ISSUER: http://localhost:${API_PORT:-8900}/oidc
+      OIDC_CLIENT_ID: tik-portal
+      SESSION_SECRET: dev-only-session-secret-dev-only-session
+    ports: ["${PORTAL_PORT:-3910}:3000"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/healthz"]
+      interval: 5s
+      retries: 30
+    depends_on:
+      api: { condition: service_healthy }
+
+  postgres:
+    image: ${MIRROR:-docker.io}/library/postgres:18-alpine
+    environment: { POSTGRES_PASSWORD: postgres }
+    # over TCP: during the first start the init script runs on a server that only listens on the socket
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tik -d tik"], interval: 3s, retries: 30 }
+    ports: ["${PG_PORT:-5432}:5432"]
+    volumes:
+      - pg:/var/lib/postgresql
+      - ./deploy/compose/postgres-init.sql:/docker-entrypoint-initdb.d/10-tik.sql:ro
+
+  valkey:
+    image: ${MIRROR:-docker.io}/valkey/valkey:9-alpine
+    healthcheck: { test: ["CMD", "valkey-cli", "ping"], interval: 3s, retries: 30 }
+
+  redpanda:
+    image: ${MIRROR:-docker.io}/redpandadata/redpanda:v26.2.2
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --overprovisioned
+      - --kafka-addr=internal://0.0.0.0:9092
+      - --advertise-kafka-addr=internal://redpanda:9092
+    healthcheck: { test: ["CMD", "rpk", "cluster", "health", "--exit-when-healthy"], interval: 5s, retries: 30 }
+
+volumes:
+  pg: {}

@@ -1,0 +1,224 @@
+# Tik in the Resana registry: Core v2 loads this file (CORE_PRODUCT_MANIFESTS) and derives the OIDC clients,
+# scopes, event routing, MCP gateway entry, tool classes, plans and quotas from it. This repository is the
+# authority for it; Core's copy is a link made by its reload script. ${VAR:-default} is filled from Core's
+# environment. tests/unit/test_manifest.py holds the core.* scopes to Core's route table.
+id: tik
+name: { en: Tik, fa: تیک }
+summary:
+  en: Identity, degree, work-history and reference checks with the person's consent, and a wallet of verified credentials.
+  fa: احراز هویت، تأیید مدرک و سابقه‌ی کار و استعلام از معرف‌ها با رضایت خود فرد، و کیف مدارک تأییدشده.
+public_url: ${TIK_WEB_URL:-http://localhost:3900}
+api_url: ${TIK_API_URL:-http://tik-api:8000}
+mcp:
+  url: ${TIK_API_URL:-http://tik-api:8000}/mcp/
+  audience: tik
+oidc_clients:
+  # The employer panel and the wallet: a BFF code flow with PKCE; the token never reaches the browser's JavaScript.
+  - client_id: tik-web
+    name: Tik panel and wallet
+    type: public
+    redirect_uris: ["${TIK_WEB_URL:-http://localhost:3900}/api/auth/callback"]
+    post_logout_redirect_uris: ["${TIK_WEB_URL:-http://localhost:3900}"]
+    scopes:
+      [
+        openid,
+        profile,
+        email,
+        offline_access,
+        "tik.*",
+        core.me:read,
+        core.orgs:read,
+        core.notifications:read,
+        core.approvals:write,
+        core.admin,
+        core.ai:use,
+        core.agents:write,
+      ]
+  # The phone-first portal of a candidate: consent, details, referees. A referee and an HR contact need no account.
+  - client_id: tik-portal
+    name: Tik portal
+    type: public
+    redirect_uris: ["${TIK_PORTAL_URL:-http://localhost:3910}/api/auth/callback"]
+    post_logout_redirect_uris: ["${TIK_PORTAL_URL:-http://localhost:3910}"]
+    scopes:
+      [
+        openid,
+        profile,
+        email,
+        offline_access,
+        tik.requests:read,
+        tik.consents:write,
+        tik.checks:write,
+        tik.credentials:read,
+        core.me:read,
+      ]
+  # The API and the checks worker call Core with this client: only the Core scopes their calls need
+  # (tests/unit/test_manifest.py checks them against Core's route table).
+  - client_id: tik
+    name: Tik API and checks worker
+    grant_types: [client_credentials]
+    scopes:
+      [
+        platform,
+        core.people:read,
+        core.orgs:read,
+        core.authz:write,
+        core.otp:write,
+        core.grants:write,
+        core.dsr:write,
+        core.billing:write,
+        core.notifications:write,
+        core.messages:write,
+        core.files:write,
+        core.documents:use,
+        core.ai:use,
+        core.ai:write,
+        core.approvals:write,
+        core.audit:write,
+        core.webhooks:write,
+        core.reference:read,
+      ]
+roles: [owner, admin, recruiter, hiring_manager, viewer]
+scopes:
+  - { name: tik.packages:read, agent: true, description: { en: See verification packages and prices, fa: دیدن بسته‌های استعلام و قیمت‌ها } }
+  - { name: tik.requests:read, agent: true, outside: false, description: { en: See verification requests, fa: دیدن درخواست‌های استعلام } }
+  - { name: tik.requests:write, agent: true, description: { en: Ask for verification of a candidate, fa: درخواست استعلام برای یک کاندید } }
+  - { name: tik.reports:read, agent: true, description: { en: Read verification reports, fa: خواندن گزارش‌های استعلام } }
+  - { name: tik.consents:write, description: { en: Give and withdraw your consent to checks, fa: رضایت برای چک‌ها و پس گرفتن آن } }
+  - { name: tik.checks:write, agent: true, outside: false, description: { en: "Your own checks, referees and disputes", fa: "چک‌ها، معرف‌ها و اعتراض‌های خودتان" } }
+  - { name: tik.credentials:read, agent: true, description: { en: See your wallet of verified credentials, fa: دیدن کیف مدارک تأییدشده‌ی شما } }
+  - { name: tik.credentials:write, description: { en: Manage credentials in your wallet, fa: مدیریت اعتبارنامه‌های کیف شما } }
+  - { name: tik.shares:write, agent: true, description: { en: Share and revoke shares of your credentials, fa: اشتراک و ابطال اشتراک اعتبارنامه‌های شما } }
+  - { name: tik.org:write, description: { en: Tik settings and packages of your organisation, fa: تنظیمات و بسته‌های سازمان شما در تیک } }
+  - { name: tik.ops:write, staff_only: true, description: { en: Operate Tik (Resana staff only), fa: عملیات تیک (فقط کارکنان رسانا) } }
+events:
+  # thin CloudEvents: ids and statuses only, never a result, a name or an answer (spec section 9)
+  publishes:
+    - tik.check.completed
+    - tik.reference.completed
+    - tik.request.status_changed
+    - tik.report.ready
+    - tik.credential.issued
+    - tik.credential.revoked
+  consumes:
+    - core.dsr.requested
+    - core.consent.revoked
+    - core.user.deleted
+    - core.org.closed
+    - core.member.removed
+    - core.product.installed
+    - core.product.uninstalled
+    - core.message.failed
+    - core.file.scanned
+    - core.document.parsed
+    - core.document.rendered
+    - core.entitlement.changed
+# What an organisation's webhooks may subscribe to: a person's wallet events never go to an organisation.
+webhook_events:
+  - tik.request.status_changed
+  - tik.check.completed
+  - tik.reference.completed
+  - tik.report.ready
+# MCP tools at mcp.url, published by the gateway as tik.<tool>. outward and critical tools never act on their own.
+tools:
+  list_verification_packages: read
+  get_verification_report: read
+  list_my_credentials: read
+  revoke_share: write
+  request_verification: outward
+  share_credential: outward
+  get_verification_package: read
+  create_verification_package: write
+  update_verification_package: write
+  archive_verification_package: write
+  list_verification_requests: read
+  get_verification_request: read
+  get_verification_timeline: read
+  list_report_versions: read
+  cancel_verification_request: outward
+  remind_verification_candidate: outward
+  send_candidate_notice: outward
+  allow_report_reader: critical
+  remove_report_reader: critical
+  get_company_settings: read
+  update_company_settings: critical
+  get_verification_usage: read
+  export_verification_requests: critical
+  list_requests_about_me: read
+  get_report_about_me: read
+  list_my_consents: read
+  withdraw_my_consent: critical
+  list_my_referees: read
+  name_my_referees: outward
+  replace_my_referee: outward
+  use_credential_for_check: outward
+  save_check_to_wallet: write
+  get_notice: read
+  answer_notice: outward
+  dispute_check: outward
+  get_dispute: read
+  withdraw_dispute: outward
+  verify_my_identity: critical
+  get_identity_check: read
+  start_self_check: critical
+  list_self_checks: read
+  get_self_check: read
+  search_universities: read
+  get_credential: read
+  set_credential_visibility: outward
+  renew_credential: critical
+  delete_credential: critical
+  export_credential: critical
+  get_profile_verification: read
+  list_shares: read
+  get_share: read
+  list_share_views: read
+  confirm_share: critical
+  get_my_settings: read
+  update_my_settings: write
+  export_my_data: critical
+  search_records: read
+agents: []
+unlimited_limit: -1
+limits:
+  checks_included: { en: Checks included per month, fa: چک شامل در هر ماه, kind: count, unit: check }
+  members: { en: Team members, fa: اعضای تیم, kind: count }
+  api_keys: { en: API keys, fa: کلید API, kind: count }
+  bulk_rows: { en: Rows per bulk file, fa: ردیف در هر فایل گروهی, kind: count }
+  webhooks: { en: Webhooks, fa: وب‌هوک, kind: flag }
+  test_mode: { en: Test mode, fa: حالت آزمایشی, kind: flag }
+  mcp: { en: MCP tools for agents, fa: ابزارهای MCP برای ایجنت‌ها, kind: flag }
+plans:
+  - id: tik-pay-per-check
+    name_en: Pay per check
+    name_fa: پرداخت به ازای هر چک
+    description_en: Prepaid credit; each check is charged when it starts, and a check without consent costs nothing.
+    description_fa: اعتبار پیش‌پرداخت؛ هزینه‌ی هر چک هنگام شروع آن کسر می‌شود و چک بی‌رضایت هزینه ندارد.
+    price_month_irr: 0
+    default: true
+    limits: { checks_included: 100, members: 5, api_keys: 1, bulk_rows: 20, webhooks: 1, test_mode: 1, mcp: 1 }
+  - id: tik-volume
+    name_en: Volume subscription
+    name_fa: اشتراک حجمی
+    description_en: From 8 million Toman a month with prepaid credit; 50 members, 5 API keys, 200 rows per bulk file.
+    description_fa: از ۸ میلیون تومان در ماه با اعتبار پیش‌پرداخت؛ ۵۰ عضو، ۵ کلید API و ۲۰۰ ردیف در هر فایل گروهی.
+    price_month_irr: 80000000
+    limits: { checks_included: null, members: 50, api_keys: 5, bulk_rows: 200, webhooks: 1, test_mode: 1, mcp: 1 }
+# Notices in the bell (POST /notifications with template tik.<name>): ids only, never a result or a name (spec section 3).
+notifications:
+  consent_given:
+    title: { fa: کاندید رضایت داد, en: A candidate gave consent }
+    link: "${TIK_WEB_URL:-http://localhost:3900}/requests/{{ request_id }}"
+  report_ready:
+    title: { fa: گزارش استعلام آماده است, en: A verification report is ready }
+    link: "${TIK_WEB_URL:-http://localhost:3900}/reports/{{ request_id }}"
+  credential_issued:
+    title: { fa: اعتبارنامه‌ی تازه به کیف شما اضافه شد, en: A new credential is in your wallet }
+    link: "${TIK_WEB_URL:-http://localhost:3900}/wallet"
+  credential_expiring:
+    title: { fa: یک اعتبارنامه به‌زودی منقضی می‌شود, en: A credential expires soon }
+    link: "${TIK_WEB_URL:-http://localhost:3900}/wallet"
+  share_viewed:
+    title: { fa: اشتراک شما دیده شد, en: Your share was viewed }
+    link: "${TIK_WEB_URL:-http://localhost:3900}/wallet/shares"
+dsr: true

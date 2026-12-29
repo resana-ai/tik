@@ -1,0 +1,11 @@
+{
+  "chart": "tik",
+  "images": [
+    "api",
+    "checks",
+    "web",
+    "portal"
+  ],
+  "openapi": "apps/api/openapi.json",
+  "use_repository_name": true
+}

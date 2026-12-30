@@ -62,8 +62,16 @@ test.describe("signed in", () => {
 
   test("a candidate does not see the employer panel or the staff console in the menu", async ({ page }) => {
     await signIn(page, "لیلا", WEB, "/wallet");
-    await expect(page.getByRole("link", { name: "درخواست‌ها" })).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "بررسی‌های دستی" })).toHaveCount(0);
+    await expect(page.locator("h1").first()).toBeVisible();
+    const drawer = page.getByRole("button", { name: "باز کردن منو", exact: true });
+    if (await drawer.isVisible()) await drawer.click();
+    // The candidate's personal inbox also includes the word "requests".
+    // Check the actual destinations in the visible navigation on both layouts.
+    const menu = page.locator("nav:visible").filter({ has: page.locator('a[href$="/me/requests"]') });
+    await expect(menu.locator('a[href$="/me/requests"]')).toBeVisible();
+    await expect(
+      menu.locator('a[href="/requests"],a[href="/en/requests"],a[href^="/console/"],a[href^="/en/console/"]'),
+    ).toHaveCount(0);
   });
 
   test("a staff member reaches the console and a recruiter does not", async ({ page }) => {

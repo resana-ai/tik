@@ -18,7 +18,7 @@ test.describe.serial("a pre-hire identity check, from request to report", () => 
     await page.getByRole("button", { name: "ارسال دعوت‌نامه" }).click();
     await page.waitForURL(/\/requests\/vrq_/);
     requestPath = new URL(page.url()).pathname;
-    await expect(page.getByText("منتظر متقاضی")).toBeVisible();
+    await expect(page.getByText("منتظر رضایت", { exact: true }).first()).toBeVisible();
     invite = await linkTo("/c/", before);
     expect(invite).toMatch(/^\/c\/[A-Za-z0-9_-]{20,}$/);
   });
@@ -26,18 +26,20 @@ test.describe.serial("a pre-hire identity check, from request to report", () => 
   test("the candidate reads the consent, signs in and agrees with a code", async ({ page }) => {
     await page.goto(`${PORTAL}${invite}`);
     await expect(page.getByRole("heading", { name: "دیجی‌نو" })).toBeVisible();
-    await expect(page.getByText("tik.resana.ai").first()).toBeVisible();
+    await expect(page.locator("footer bdi")).toHaveText(process.env.OFFICIAL_DOMAIN ?? new URL(PORTAL).host);
     await expectAccessible(page, "the portal consent page");
     await page.getByRole("link", { name: "ورود با رسانا" }).click();
     await page.getByRole("button", { name: /لیلا/ }).click();
     await page.waitForURL(`${PORTAL}${invite}`);
-    await page.getByLabel(/با این بررسی موافقم/).check();
-    await page.getByRole("button", { name: "برای تأیید، کد بفرست" }).click();
+    await expect(page.getByRole("radio", { name: "بعداً تصمیم می‌گیرم" })).toBeChecked();
+    await page.getByRole("radio", { name: "اجازه می‌دهم" }).check();
+    await page.getByRole("button", { name: "ارسال کد تأیید" }).click();
     await expect(page.getByText(/کد را فرستادیم/)).toBeVisible();
     await typeCode(page);
-    await page.getByRole("button", { name: "ثبت رضایت من" }).click();
+    await expect(page.getByText("اجازه می‌دهم", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "تأیید انتخاب‌ها" }).click();
     await expect(page.getByText(/رضایت شما ثبت شد/)).toBeVisible();
-    await page.getByRole("link", { name: "وارد کردن مشخصات" }).click();
+    await page.getByRole("link", { name: "وارد کردن اطلاعات" }).click();
     await expectAccessible(page, "the portal identity form");
     await page.getByLabel("کد ملی").fill("0499370899");
     await page.getByRole("button", { name: "ارسال" }).click();

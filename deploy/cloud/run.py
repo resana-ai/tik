@@ -202,7 +202,26 @@ def flux(args: argparse.Namespace) -> None:
             "valuesFrom": [{"kind": "Secret", "name": args.values_secret, "valuesKey": "values.yaml"}],
         },
     }
-    print(json.dumps(manifest, indent=2))
+    content = json.dumps(manifest, indent=2)
+    if args.output is None:
+        print(content)
+        return
+
+    # Publish the complete file in one step. A hard link cannot replace a file or
+    # a dangling symlink, even when two processes choose the same destination.
+    try:
+        target = args.output.expanduser()
+        with tempfile.TemporaryDirectory(prefix=".resana-flux-", dir=target.parent) as folder:
+            ready = Path(folder) / "manifest.json"
+            ready.write_text(content + "\n", encoding="utf-8")
+            ready.chmod(0o600)
+            target.hardlink_to(ready)
+    except FileExistsError:
+        raise SystemExit("Output already exists. Choose a new manifest filename.") from None
+    except RuntimeError:
+        raise SystemExit("Choose an output path with a known home directory.") from None
+    except OSError:
+        raise SystemExit("Choose a writable directory that supports hard links.") from None
 
 
 def main() -> None:
@@ -211,7 +230,7 @@ def main() -> None:
     commands = cli.add_subparsers(dest="action", required=True)
     preview = commands.add_parser("preview", help="Compare a local Helm render with an infrastructure plan")
     release = commands.add_parser("prepare", help="Build an isolated deployment root for a reviewed release")
-    gitops = commands.add_parser("flux", help="Print a suspended Flux v2 resource as JSON")
+    gitops = commands.add_parser("flux", help="Create a suspended Flux v2 resource as JSON")
     for command in (preview, release, gitops):
         command.add_argument("--namespace", type=label, required=command is not preview, default="resana")
     for command in (preview, release):
@@ -222,8 +241,21 @@ def main() -> None:
     release.add_argument("--context", required=True)
     release.add_argument("--kubeconfig", required=True, type=private_file)
     release.add_argument("--state-namespace", required=True, type=label)
-    for name in ("source", "values-secret", "service-account"):
-        gitops.add_argument("--" + name, type=label, required=True)
+    gitops.add_argument("--source", type=label, required=True)
+    gitops.add_argument(
+        "--values-secret",
+        type=label,
+        required=True,
+        metavar="SECRET_NAME",
+        help="Kubernetes Secret name only. This command never reads or logs credentials.",
+    )
+    gitops.add_argument("--service-account", type=label, required=True)
+    gitops.add_argument(
+        "--output",
+        type=Path,
+        metavar="FILE",
+        help="Create a new private manifest (0600) without overwriting. Omit to print JSON.",
+    )
     args = cli.parse_args()
     if args.action == "flux":
         flux(args)

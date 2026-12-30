@@ -80,7 +80,7 @@ function Fields({
             </Field>
             <Field label={t("inviteLanguage")}>
               <NativeSelect name="locale" defaultValue={locale}>
-                <option value="fa">فارسی</option>
+                <option value="fa">{locale === "en" ? "Persian" : "فارسی"}</option>
                 <option value="en">English</option>
               </NativeSelect>
             </Field>

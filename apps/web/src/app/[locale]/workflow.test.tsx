@@ -113,6 +113,8 @@ it("retains the recruiter draft on missing contact and limits custom checks to a
   const t = en.newRequest;
   const options = ["one", "two"].map((id) => ({ id, name: id, price: "0", checks: ["degree"], slaDays: 2 }));
   renderUI(<NewRequestForm packages={options} active={["degree", "reference"]} />, "en");
+  expect(screen.getByRole("option", { name: "Persian" })).toHaveValue("fa");
+  expect(screen.getByRole("option", { name: "English" })).toHaveProperty("selected", true);
   fireEvent.click(screen.getAllByRole("radio")[1]!);
   expect(screen.getAllByRole("radio")[1]).toBeChecked();
   fireEvent.click(screen.getByRole("button", { name: t.custom }));

@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import html
+import itertools
 import json
 import re
 import unicodedata
@@ -25,12 +26,8 @@ IMAGES = re.compile(
     r"""!\[[^\]\n]*\]\(\s*<?([^)\s>]+)|<(?:img|source)\s+[^>]*?\b(?:srcset|src)=["']([^"']+)""",
     re.I,
 )
-IMAGE_LINK = re.compile(
-    r"""(?:\]\(|href=['"])([^\s)'"]+\.(?:svg|png|gif|jpe?g|webp))(?:\)|['"])""", re.I
-)
-TEXT = re.compile(
-    r"[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufeff\U0001ee00-\U0001eeff]"
-)
+IMAGE_LINK = re.compile(r"""(?:\]\(|href=['"])([^\s)'"]+\.(?:svg|png|gif|jpe?g|webp))(?:\)|['"])""", re.I)
+TEXT = re.compile(r"[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufeff\U0001ee00-\U0001eeff]")
 README = re.compile(r"readme(?:\.[a-z.-]+)?$", re.I)
 
 
@@ -92,17 +89,20 @@ def check_front_page(root: Path) -> list[str]:
     }
     for label in ("NOTE", "TIP", "IMPORTANT", "WARNING", "CAUTION"):
         required[label] = f"> [!{label}]"
-    issues = [
-        f"{name} is missing from README.md" for name, text in required.items() if text not in page
-    ]
+    issues = [f"{name} is missing from README.md" for name, text in required.items() if text not in page]
     if re.search(
         r"Engineering reference|Product architecture, configuration, tests and operating notes",
         page,
         re.I,
     ):
         issues.append("Keep implementation notes in DEVELOPMENT.md")
-    if len(set(re.findall(r"docs/guide/badges/[\w-]+\.svg", page))) != 4:
-        issues.append("Check the four linked product inventory badges")
+    badges = re.findall(r'<a href="[^"]+"><img src="docs/guide/badges/([\w-]+)\.svg"', page)
+    if len(set(badges)) != 20 or len(badges) != 20:
+        issues.append("Check the 20 distinct linked inventory and technology badges")
+    frames = ("resana-dark", "workspace", "workflow", "detail", "assistant-guide", "manual-dark")
+    positions = [page.find(f"docs/images/{key}.png") for key in frames]
+    if -1 in positions or any(b - a < 125 for a, b in itertools.pairwise(positions)):
+        issues.append("Include six English screenshots alongside their explanations")
     for target in re.findall(r"\]\(([^)\s]+)\)|\bhref=[\"']([^\"']+)[\"']", page):
         link = urlparse(html.unescape(target[0] or target[1]))
         if not link.path or link.scheme or link.netloc:

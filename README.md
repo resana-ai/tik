@@ -1,14 +1,24 @@
-<p align="center"><img src="apps/web/public/reference/mark.svg" alt="Tik" width="80" height="80"></p>
+<p align="center"><img src="apps/web/public/reference/mark.svg" alt="Tik" width="64" height="64"></p>
 
 <h1 align="center">Tik</h1>
 
-<p align="center"><strong>Let candidates see what will be checked before they consent.</strong></p>
+<p align="center"><strong>A clear record of what the candidate agreed to</strong></p>
+
+Tik lets hiring teams request specific checks and gives each candidate a chance to review the request, give consent or withdraw it. Reviewers can see which evidence arrived and which results still need clarification.
 
 <p align="center">
-<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="11 feature guides" height="28"></a>
-<a href="docs/guide/en/interfaces.md"><img src="docs/guide/badges/interfaces.svg" alt="107 API operations" height="28"></a>
-<a href="docs/guide/en/agents.md"><img src="docs/guide/badges/agents.svg" alt="2 guided workflows" height="28"></a>
-<a href="docs/guide/en/deployment.md"><img src="docs/guide/badges/kubernetes.svg" alt="6 Kubernetes workloads" height="28"></a>
+<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="11 Guides" height="28"></a>
+<a href="docs/guide/en/interfaces.md#http-operations"><img src="docs/guide/badges/interfaces.svg" alt="107 API" height="28"></a>
+<a href="docs/guide/en/agents.md#registered-workflows"><img src="docs/guide/badges/agents.svg" alt="2 Workflows" height="28"></a>
+<a href="docs/guide/en/interfaces.md#mcp-tools"><img src="docs/guide/badges/tools.svg" alt="57 MCP tools" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-kubernetes"><img src="docs/guide/badges/kubernetes.svg" alt="6 Workloads" height="28"></a>
+</p>
+
+<p align="center">
+<a href="DEVELOPMENT.md"><img src="docs/guide/badges/python.svg" alt="Python" height="28"></a>
+<a href="docs/guide/en/interfaces.md"><img src="docs/guide/badges/fastapi.svg" alt="FastAPI" height="28"></a>
+<a href="docs/architecture/system.json"><img src="docs/guide/badges/postgres.svg" alt="PostgreSQL" height="28"></a>
+<a href="docs/guide/en/index.md"><img src="docs/guide/badges/web.svg" alt="Next.js" height="28"></a>
 </p>
 
 <p align="center">
@@ -24,15 +34,23 @@
 </a>
 </p>
 
-Identity, degree, work-history and reference checks with the person's consent, and a wallet of verified credentials.
+**1** [Prepare a verification package](docs/guide/en/features.md#topic-check-packages) · **2** [Withdraw consent](docs/guide/en/features.md#topic-manage-consent) · **3** [Read a verification report](docs/guide/en/features.md#topic-read-report)
 
-[View a static illustration](docs/images/journey.png) · [Open the animated workflow](docs/images/journey.gif)
+### Inside Tik
+
+Let candidates see what will be checked before they consent. Identity, degree, work-history and reference checks with the person's consent, and a wallet of verified credentials.
+
+[![Tik home in dark mode](docs/images/resana-dark.png)](docs/guide/en/index.md)
 
 ## Start with a real task
 
 ### Request one verification with clear consent
 
 Choose a verification package for one role. Read the candidate notice and identify the requested fields. Check the consent state before following a request through to the report and any dispute.
+
+![Tik workspace in English](docs/images/workspace.png)
+
+### Follow the workflow
 
 <p align="center"><img src="docs/guide/figures/guide-check-packages.svg" alt="Prepare a verification package" width="624"></p>
 
@@ -42,14 +60,25 @@ Choose a verification package for one role. Read the candidate notice and identi
 | 2 | [Withdraw consent](docs/guide/en/features.md#topic-manage-consent) | Confirm the running checks have stopped and the employer can no longer open the report. |
 | 3 | [Read a verification report](docs/guide/en/features.md#topic-read-report) | Review the latest version after a dispute and distinguish the evidence from a hiring decision. |
 
-![Tik workspace in English](docs/images/workspace.png)
+**[Follow up three pending requests by role, check status and deadline.](docs/guide/en/features.md)**
+
+![Follow up three pending requests by role, check status and deadline.](docs/images/workflow.png)
 
 > [!TIP]
 > **The report lists the requested checks and status.** Read the scope with the applicant. If consent has expired or a source is unavailable, keep that check unresolved. A delayed response cannot establish that a credential is false.
 
 The web client requests approval access at sign-in. A person who declines can open the approval in Core. Verification also depends on the applicant’s consent and the selected provider.
 
+**[Prepare a private verification request with the candidate’s details and the role.](docs/guide/en/features.md)**
+
+![Prepare a private verification request with the candidate’s details and the role.](docs/images/detail.png)
+
 ## AI agents and human review
+
+<p>
+<a href="docs/guide/en/agents.md"><img src="docs/guide/badges/copilot.svg" alt="AI assistant" height="28"></a>
+<a href="docs/guide/en/agents.md#access-and-effects"><img src="docs/guide/badges/permissions.svg" alt="Permissions" height="28"></a>
+</p>
 
 Open Copilot in the relevant account. Try this request against a record you can inspect.
 
@@ -119,6 +148,10 @@ Use the [interface inventory](docs/guide/en/interfaces.md) to identify the opera
 
 ## Install with Docker
 
+<p>
+<a href="docs/guide/en/deployment.md#deploy-docker"><img src="docs/guide/badges/docker.svg" alt="Docker Compose" height="28"></a>
+</p>
+
 Run these commands in a checkout of this repository with Docker, Compose v2 and Make available. The panel and candidate portal have separate addresses. Development identity is isolated. Check both sessions and the notice before trying a request. Keep real verification services disabled during the first rehearsal.
 
 ```bash
@@ -136,6 +169,10 @@ docker compose logs --tail=60 web portal api checks
 [Deployment guide](docs/guide/en/deployment.md) · [First workflow](docs/guide/en/features.md) · [Developer setup](DEVELOPMENT.md)
 
 ## Kubernetes and Helm
+
+<p>
+<a href="docs/guide/en/deployment.md#deploy-kubernetes"><img src="docs/guide/badges/helm.svg" alt="Helm" height="28"></a>
+</p>
 
 <p align="center"><img src="docs/guide/figures/kubernetes.svg" alt="Tik Helm chart and 6 workloads" width="624"></p>
 
@@ -173,6 +210,10 @@ Inspect consent and request state first. If a check is still pending, compare th
 
 ## Ansible release checks
 
+<p>
+<a href="docs/guide/en/deployment.md#deploy-ansible"><img src="docs/guide/badges/ansible.svg" alt="Ansible" height="28"></a>
+</p>
+
 Use [the release playbook](deploy/ansible/release.yml) from the product checkout. The initial check leaves the cluster unchanged. Prepare an absolute, private values file for your target environment.
 
 ```bash
@@ -187,6 +228,13 @@ ansible-playbook -i localhost, deploy/ansible/release.yml --check
 [Review values, rollout and recovery](docs/guide/en/deployment.md) before enabling an install. Choose a single owner for a release. Check the existing state before switching tools.
 
 ## OpenTofu, Terraform and GitOps
+
+<p>
+<a href="docs/guide/en/deployment.md#deploy-infrastructure"><img src="docs/guide/badges/tofu.svg" alt="OpenTofu" height="28"></a>
+<a href="deploy/cloud/preview/main.tf"><img src="docs/guide/badges/terraform.svg" alt="Terraform" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-vagrant"><img src="docs/guide/badges/vagrant.svg" alt="Vagrant" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-flux"><img src="docs/guide/badges/flux.svg" alt="Flux GitOps" height="28"></a>
+</p>
 
 <p align="center"><img src="docs/guide/figures/infrastructure.svg" alt="OpenTofu, Helm and Terraform" width="624"></p>
 
@@ -208,13 +256,16 @@ The sample chart renders **57 Kubernetes objects** without test hooks. Open the 
 
 ### Verify a release from GitHub and GHCR
 
+<p>
+<a href="docs/releases.md"><img src="docs/guide/badges/ghcr.svg" alt="GHCR" height="28"></a>
+<a href=".github/workflows/release.yml"><img src="docs/guide/badges/signatures.svg" alt="Signatures" height="28"></a>
+</p>
+
 Before rolling out Tik, match the signed container images to the Helm chart and Git commit. The [release guide](docs/releases.md) lists the image paths, checksums and verification commands.
 
 [Follow the release, VM and GitOps instructions](docs/guide/en/deployment.md) · [Explore the interactive guide](docs/explore.html#infrastructure)
 
 ## Explore the guides
-
-[![Tik home in dark mode](docs/images/resana-dark.png)](docs/guide/en/index.md)
 
 [![Tik interactive manual in dark mode](docs/images/manual-dark.png)](docs/explore.html)
 

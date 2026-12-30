@@ -21,6 +21,7 @@ import { formatter } from "@/lib/format";
 import { getMe } from "@/lib/session";
 import type { TimelineEntry } from "@/lib/types";
 import { cancelRequest, remindCandidate } from "../actions";
+import { invitationContact } from "./invitation-contact";
 import { NoticeForm } from "./notice-form";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
@@ -44,6 +45,7 @@ async function Detail({ id }: { id: string }) {
     await api()
   ).GET("/v1/verification-requests/{request_id}", { params: { path: { request_id: id } } });
   const request = unwrap(detail);
+  const target = invitationContact(request.invite?.channels, request.candidate_contact);
   const canWrite = Boolean(me?.can_request);
   const canReadReport = canWrite || Boolean(me?.relations?.includes("hiring_manager"));
   const timeline = unwrap(
@@ -110,10 +112,9 @@ async function Detail({ id }: { id: string }) {
       ) : null}
       {request.status === "awaiting_consent" && request.invite ? (
         <Alert tone="info" title={t("waitingConsentTitle")} className="mb-4">
-          {t("waitingConsentBody", {
-            contact: request.candidate_contact ?? "—",
-            date: f.date(request.invite?.expires_at),
-          })}
+          {target.kind === "contact"
+            ? t("waitingConsentBody", { contact: target.masked, date: f.date(request.invite.expires_at) })
+            : t("waitingConsentBy", { channel: target.kind, date: f.date(request.invite.expires_at) })}
         </Alert>
       ) : null}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

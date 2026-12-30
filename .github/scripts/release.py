@@ -152,9 +152,7 @@ class Release:
         )
         for name, target in plan["target"].items():
             expected = f"{self.image(name)}:{self.version}"
-            require(
-                target["tags"] == [expected], f"Unexpected tag or additional registry for {name}"
-            )
+            require(target["tags"] == [expected], f"Unexpected tag or additional registry for {name}")
             require(
                 target["labels"]["org.opencontainers.image.source"] == self.source,
                 "Wrong package link",
@@ -212,16 +210,12 @@ class Release:
     def receipts(self, folder: Path) -> dict[str, dict[str, Any]]:
         if self.preview:
             return {
-                name: self.record(
-                    name, "sha256:" + hashlib.sha256(f"preview/{name}".encode()).hexdigest()
-                )
+                name: self.record(name, "sha256:" + hashlib.sha256(f"preview/{name}".encode()).hexdigest())
                 for name in self.targets
             }
         self.verify_checkout()
         expected = {f"{name}.json" for name in self.targets}
-        require(
-            {p.name for p in folder.iterdir()} == expected, "Missing or unexpected build receipt"
-        )
+        require({p.name for p in folder.iterdir()} == expected, "Missing or unexpected build receipt")
         result = {}
         for name in self.targets:
             file = folder / f"{name}.json"
@@ -235,9 +229,7 @@ class Release:
         image = values["image"]
         image["requireDigests"] = True
         if self.chart == "resana-core":
-            image.update(
-                repository=self.registry, tag=self.version, digest=records["core"]["digest"]
-            )
+            image.update(repository=self.registry, tag=self.version, digest=records["core"]["digest"])
         elif self.chart == "tajrobe":
             values["global"]["imageRegistry"] = "ghcr.io/" + self.owner
             for workload, name in (("worker", "api"), ("api", "api"), ("web", "web")):
@@ -266,9 +258,7 @@ class Release:
             require(not any(f.is_symlink() for f in source.rglob("*")), "Linked chart input")
         ignore = shutil.ignore_patterns(".DS_Store", "._*", ".git", "*.tmp")
         if self.config["local"]:
-            shutil.copytree(
-                chart, dest, ignore=shutil.ignore_patterns("charts", ".DS_Store", "._*")
-            )
+            shutil.copytree(chart, dest, ignore=shutil.ignore_patterns("charts", ".DS_Store", "._*"))
             shutil.copytree(service, dest / "charts/resana-service", ignore=ignore)
         else:
             shutil.copytree(chart, dest, ignore=ignore)
@@ -318,9 +308,7 @@ class Release:
     def contracts(self, dest: Path) -> None:
         if self.contract:
             path = Path(self.contract)
-            require(
-                path.resolve().is_relative_to(Path.cwd()) and path.is_file(), "API contract missing"
-            )
+            require(path.resolve().is_relative_to(Path.cwd()) and path.is_file(), "API contract missing")
             schema = json.loads(path.read_text())
             require(
                 bool(schema.get("paths")) and "openapi" in schema,
@@ -333,8 +321,7 @@ class Release:
             with tarfile.open(dest / "event-schemas.tar.gz", "w:gz") as archive:
                 for path in entries:
                     require(
-                        path.resolve().is_relative_to(directory.resolve())
-                        and not path.is_symlink(),
+                        path.resolve().is_relative_to(directory.resolve()) and not path.is_symlink(),
                         "Invalid event file",
                     )
                     json.loads(path.read_text())
@@ -372,10 +359,7 @@ class Release:
             },
         )
         self.contracts(dest)
-        checks = "".join(
-            f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n"
-            for f in sorted(dest.iterdir())
-        )
+        checks = "".join(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in sorted(dest.iterdir()))
         (dest / "checksums.sha256").write_text(checks)
         print(f"{self.chart} {self.version} · {len(records)} images · {workloads} workloads")
 

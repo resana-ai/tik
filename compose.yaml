@@ -90,7 +90,7 @@ services:
       SESSION_SECRET: dev-only-session-secret-dev-only-session
     ports: ["${WEB_PORT:-3900}:3000"]
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/healthz"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/healthz"]
       interval: 5s
       retries: 30
     depends_on:
@@ -113,7 +113,7 @@ services:
       SESSION_SECRET: dev-only-session-secret-dev-only-session
     ports: ["${PORTAL_PORT:-3910}:3000"]
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/healthz"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/healthz"]
       interval: 5s
       retries: 30
     depends_on:

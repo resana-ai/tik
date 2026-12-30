@@ -54,7 +54,10 @@ def env_rows(path: Path) -> list[tuple[str, str, str]]:
     """The zod object of a web app's ``env.ts``: one ``NAME: z.<type>()…,`` per line, a ``/** … */`` line above it."""
     out = []
     doc = ""
-    for raw in path.read_text().splitlines():
+    # Prettier may wrap the Zod method chain as well as a long default string.
+    schema = re.sub(r"\n[ \t]+(?=\.)", "", path.read_text())
+    schema = re.sub(r'\.default\(\s*("[^\n]+")\s*,?\s*\)', r".default(\1)", schema)
+    for raw in schema.splitlines():
         line = raw.strip()
         found = re.match(r"/\*\*\s*(.*?)\s*\*/$", line)
         if found:

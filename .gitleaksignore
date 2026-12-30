@@ -3,3 +3,5 @@
 4392dada77af85407b6d2df50f2616beaf025374:docs/product.md:generic-api-key:978
 # a fictional example id in the product spec
 4392dada77af85407b6d2df50f2616beaf025374:docs/product.md:generic-api-key:987
+# Verified SHA-256 of docs/guide/badges/fastapi.svg in the reviewed image manifest
+89da50b1c0201760f394da3da8613d31fcef83f6:.github/readme-images.json:generic-api-key:7

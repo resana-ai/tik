@@ -73,6 +73,14 @@ The web client requests approval access at sign-in. A person who declines can op
 
 ![Prepare a private verification request with the candidate’s details and the role.](docs/images/detail.png)
 
+### Know when a check can begin
+
+Each check needs the candidate’s consent. If a request is waiting, look at the delivery channel and deadline before sending a reminder. The timeline separates the invitation from the candidate’s response.
+
+**[Track consent and verification milestones for each requested check.](docs/guide/en/features.md)**
+
+![Track consent and verification milestones for each requested check.](docs/images/page.png)
+
 ## AI agents and human review
 
 <p>
@@ -113,6 +121,10 @@ sequenceDiagram
 
 > [!CAUTION]
 > A discrepancy can belong to a different person or document version. Confirm the source and let the candidate clarify it before acting on the result.
+
+**[Choose the default check package and decide who may read reports.](docs/guide/en/features.md)**
+
+![Choose the default check package and decide who may read reports.](docs/images/context.png)
 
 ## System design
 
@@ -260,6 +272,8 @@ The sample chart renders **57 Kubernetes objects** without test hooks. Open the 
 <a href="docs/releases.md"><img src="docs/guide/badges/ghcr.svg" alt="GHCR" height="28"></a>
 <a href=".github/workflows/release.yml"><img src="docs/guide/badges/signatures.svg" alt="Signatures" height="28"></a>
 </p>
+
+[Download the release package](https://github.com/resana-ai/tik/releases) · [Browse GitHub Packages](https://github.com/orgs/resana-ai/packages)
 
 Before rolling out Tik, match the signed container images to the Helm chart and Git commit. The [release guide](docs/releases.md) lists the image paths, checksums and verification commands.
 

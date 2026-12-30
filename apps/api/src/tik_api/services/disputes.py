@@ -13,7 +13,7 @@ from tik_api.domain.statuses import CheckStatus, DisputeStatus
 from tik_api.domain.tokens import hash_token, new_token
 from tik_api.errors import Problem
 from tik_api.ids import new_id
-from tik_api.models.core import Check, Subject, VerificationRequest
+from tik_api.models.core import PERSONAL, Check, Subject, VerificationRequest
 from tik_api.models.outcomes import CandidateNotice, Dispute, Report
 from tik_api.models.people import OpsTask
 from tik_api.models.wallet import Credential
@@ -170,6 +170,23 @@ async def withdraw(session: AsyncSession, principal: Principal, dispute_id: str)
     assert check is not None
     dispute.status, dispute.closed_at = "withdrawn", clock.now()
     lifecycle.set_check_status(check, CheckStatus.COMPLETED)
+    # Opening the dispute temporarily suspended these cards. End only that
+    # suspension. Deletion or revocation during review remains final, and
+    # credential_state still evaluates the original expiry at read time.
+    suspended = (
+        select(Credential)
+        .where(
+            Credential.tenant_id == PERSONAL,
+            Credential.user_id == principal.sub,
+            Credential.subject_id == subject.id,
+            Credential.source_check_id == check.id,
+            Credential.status == "suspended",
+            Credential.revoked_at.is_(None),
+        )
+        .with_for_update()
+    )
+    for credential in (await session.scalars(suspended)).all():
+        await wallet.resume_credential(session, credential)
     await session.execute(
         update(OpsTask)
         .where(

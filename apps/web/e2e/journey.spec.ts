@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { expectAccessible } from "./axe";
 import { linkTo, PORTAL, sentCount, signIn, typeCode, WEB } from "./support";
@@ -7,17 +8,21 @@ import { linkTo, PORTAL, sentCount, signIn, typeCode, WEB } from "./support";
 test.describe.serial("a pre-hire identity check, from request to report", () => {
   let invite = "";
   let requestPath = "";
+  let reference = "";
 
   test("the recruiter orders the identity package for a candidate", async ({ page }) => {
     const before = await sentCount();
     await signIn(page, "نگار", WEB, "/requests/new");
     await page.getByLabel("نام و نام خانوادگی").fill("لیلا رضایی");
     await page.getByLabel("شماره‌ی موبایل").fill("09121234567");
-    await page.getByLabel("شماره‌ی پیگیری شما").fill("kadr:cand_e2e_1");
+    // A retry starts this serial group again against the same database.
+    reference = `kadr:cand_${randomUUID()}`;
+    await page.getByLabel("شماره‌ی پیگیری شما").fill(reference);
     await page.getByRole("radio", { name: /^هویت$/ }).check();
     await page.getByRole("button", { name: "ارسال دعوت‌نامه" }).click();
     await page.waitForURL(/\/requests\/vrq_/);
     requestPath = new URL(page.url()).pathname;
+    await expect(page.getByText(reference)).toBeVisible();
     await expect(page.getByText("منتظر رضایت", { exact: true }).first()).toBeVisible();
     invite = await linkTo("/c/", before);
     expect(invite).toMatch(/^\/c\/[A-Za-z0-9_-]{20,}$/);
@@ -51,8 +56,26 @@ test.describe.serial("a pre-hire identity check, from request to report", () => 
 
   test("the recruiter sees the result with its source and level, and no national code", async ({ page }) => {
     await signIn(page, "نگار", WEB, requestPath);
-    await expect(page.getByText(/تأیید شد|گزارش آماده است|تحویل شد/).first()).toBeVisible({ timeout: 60_000 });
-    await page.getByRole("link", { name: "باز کردن گزارش" }).click();
+    await expect(page.getByText(reference)).toBeVisible();
+    const report = page.getByRole("link", { name: "باز کردن گزارش" });
+    // The detail view is server-rendered. The worker can finish after this visit.
+    // Refresh only that request, without re-submitting the invitation or consent.
+    await expect
+      .poll(
+        async () => {
+          if (await report.isVisible()) return true;
+          const response = await page.reload({ waitUntil: "domcontentloaded" });
+          expect(response?.ok()).toBe(true);
+          expect(new URL(page.url()).pathname).toBe(requestPath);
+          await expect(page.getByText(reference)).toBeVisible();
+          return report.isVisible();
+        },
+        { timeout: 60_000, intervals: [1000, 2000, 4000] },
+      )
+      .toBe(true);
+    await expect(page.getByText(/تأیید شد|گزارش آماده است|تحویل شد/).first()).toBeVisible();
+    await expect(report).toHaveAttribute("href", requestPath.replace("/requests/", "/reports/"));
+    await report.click();
     await expect(page.getByText("داده‌ی آزمایشی").first()).toBeVisible();
     const body = await page.locator("body").innerText();
     expect(body).not.toContain("0499370899");

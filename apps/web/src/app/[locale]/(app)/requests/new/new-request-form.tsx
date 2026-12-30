@@ -121,16 +121,20 @@ function Fields({
                     <input
                       type="radio"
                       name="package_id"
+                      aria-labelledby={`package-${p.id}-label`}
+                      aria-describedby={`package-${p.id}-checks package-${p.id}-terms`}
                       value={p.id}
                       checked={chosen === p.id}
                       onChange={() => setChosen(p.id)}
                     />
-                    <span className="font-medium">{p.name}</span>
+                    <span id={`package-${p.id}-label`} className="font-medium">
+                      {p.name}
+                    </span>
                   </span>
-                  <span className="text-xs text-muted">
+                  <span id={`package-${p.id}-checks`} className="text-xs text-muted">
                     {p.checks.map((c) => k(c)).join(locale === "fa" ? "، " : ", ")}
                   </span>
-                  <span className="text-sm">
+                  <span id={`package-${p.id}-terms`} className="text-sm">
                     {p.price} · {t("sla", { days: p.slaDays })}
                   </span>
                 </label>

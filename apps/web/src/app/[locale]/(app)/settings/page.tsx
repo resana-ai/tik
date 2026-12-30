@@ -7,8 +7,11 @@ import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { api } from "@/lib/api/client";
 import { call } from "@/lib/api/raw";
+import { verificationChecks } from "@/components/verification-status";
 import { unwrap } from "@/lib/api/server";
 import { formatter } from "@/lib/format";
+import { getMe } from "@/lib/session";
+import { verificationPackages } from "@/lib/verification-packages";
 import { SettingsForm } from "./settings-form";
 import { Webhooks } from "./webhooks";
 
@@ -26,7 +29,7 @@ async function Body() {
   const f = formatter(await getLocale());
   const client = await api();
   const settings = unwrap(await client.GET("/v1/org/settings"));
-  const packages = unwrap(await client.GET("/v1/packages")).items ?? [];
+  const [packages, active] = await Promise.all([getMe().then(verificationPackages), verificationChecks()]);
   const usage = unwrap(
     await call<{ month: string; by_type: Record<string, number>; total: number }>("GET", "/v1/org/usage"),
   );
@@ -52,7 +55,9 @@ async function Body() {
       </section>
       <SettingsForm
         settings={settings}
-        packages={packages.map((p) => ({ id: p.id, name: f.locale === "en" ? p.name_en : p.name_fa }))}
+        packages={packages
+          .filter((p) => p.checks.every((check) => active.includes(String(check.type))))
+          .map((p) => ({ id: p.id, name: f.locale === "en" ? p.name_en : p.name_fa }))}
       />
       <Card className="p-5">
         <Webhooks hooks={hooks} eventTypes={eventTypes.map((e) => e.type)} />

@@ -13,10 +13,11 @@ from tik_api.concurrency import check_if_match, set_etag
 from tik_api.deps import OrgDB, PlatformDep
 from tik_api.errors import Problem, problem_responses
 from tik_api.events.catalog import EVENTS, PERSONAL_EVENTS
-from tik_api.models.core import Check, VerificationRequest
+from tik_api.models.core import PLATFORM, Check, Package, VerificationRequest
 from tik_api.security import ADMIN, Principal, require
-from tik_api.services import requests
+from tik_api.services import providers, requests
 from tik_api.services.common import audit
+from tik_api.settings import get_settings
 from tik_common.jalali import month_bounds
 
 router = APIRouter(tags=["organisation"])
@@ -91,9 +92,28 @@ async def patch_org_settings(
     response: Response,
     if_match: Annotated[str | None, Header()] = None,
 ) -> SettingsOut:
-    row = await requests.org_settings(session, principal.org_id or "")
+    org = principal.org_id or ""
+    # Keep the same lock order as archive_package. Standard, read-only packages
+    # belong to the platform and must not require an employer update lock.
+    package = None
+    if body.default_package_id is not None:
+        package = await session.scalar(
+            select(Package).where(Package.id == body.default_package_id, Package.tenant_id == org).with_for_update()
+        )
+        if package is None:
+            package = await session.scalar(
+                select(Package).where(Package.id == body.default_package_id, Package.tenant_id == PLATFORM)
+            )
+        if package is None or package.status != "active":
+            raise Problem(404, "unknown-package", "Unknown package")
+    row = await requests.org_settings(session, org)
+    await session.refresh(row, with_for_update=True)
     check_if_match(if_match, row.version)
-    for key, value in body.model_dump(exclude_none=True).items():
+    if package is not None and package.id != row.default_package_id:
+        await providers.require_checks(session, get_settings(), [str(c["type"]) for c in package.checks])
+    if "default_package_id" in body.model_fields_set:
+        row.default_package_id = body.default_package_id
+    for key, value in body.model_dump(exclude_none=True, exclude={"default_package_id"}).items():
         setattr(row, key, value)
     row.version += 1
     set_etag(response, row.version)

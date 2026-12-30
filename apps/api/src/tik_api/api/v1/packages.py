@@ -4,13 +4,14 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Header, Query, Response, status
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import or_, select
+from sqlalchemy import case, or_, select, update
 
 from tik_api.concurrency import check_if_match, set_etag
 from tik_api.deps import OrgDB, PersonalDB, PlatformDep, SystemDB
 from tik_api.errors import Problem
 from tik_api.ids import new_id
 from tik_api.models.core import PLATFORM, Package, VerificationRequest
+from tik_api.models.wallet import OrgSettings
 from tik_api.schemas.common import CheckType, Money, Out
 from tik_api.security import ADMIN, Principal, current_principal, require
 from tik_api.services import consents
@@ -116,13 +117,20 @@ async def list_org_packages(
     ],
     session: OrgDB,
 ) -> dict[str, list[PackageOut]]:
+    # New requests use the first supported package unless a person picks another.
+    # Put the active preference first without exposing the organisation's settings.
+    preferred = (
+        select(OrgSettings.default_package_id)
+        .where(OrgSettings.org_id == principal.org_id, OrgSettings.tenant_id == principal.org_id)
+        .scalar_subquery()
+    )
     rows = (
         await session.scalars(
             select(Package)
             .where(
                 or_(Package.tenant_id == PLATFORM, Package.tenant_id == principal.org_id), Package.status == "active"
             )
-            .order_by(Package.tenant_id.desc(), Package.price)
+            .order_by(case((Package.id == preferred, 0), else_=1), Package.tenant_id.desc(), Package.price, Package.id)
         )
     ).all()
     return {"items": [_out(r) for r in rows]}
@@ -181,6 +189,15 @@ async def archive_package(package_id: str, principal: Admin, session: OrgDB) -> 
         raise Problem(404, "not-found", "Not found")
     row.status = "archived"  # requests already made keep working: they hold their own checks
     row.version += 1
+    await session.execute(
+        update(OrgSettings)
+        .where(
+            OrgSettings.org_id == principal.org_id,
+            OrgSettings.tenant_id == principal.org_id,
+            OrgSettings.default_package_id == row.id,
+        )
+        .values(default_package_id=None, version=OrgSettings.version + 1)
+    )
     audit(session, tenant_id=row.tenant_id, actor=principal.sub, action="package.archive", target=row.id)
     return Response(status_code=204)
 

@@ -26,6 +26,9 @@ export function SettingsForm({ settings, packages }: { settings: Settings; packa
           <Field label={t("defaultPackage")}>
             <NativeSelect name="default_package_id" defaultValue={settings.default_package_id ?? ""}>
               <option value="">{t("none")}</option>
+              {settings.default_package_id && !packages.some((p) => p.id === settings.default_package_id) ? (
+                <option value={settings.default_package_id}>{t("currentUnavailable")}</option>
+              ) : null}
               {packages.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}

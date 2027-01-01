@@ -8,6 +8,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from tik_api import clock
+from tik_api.db import SessionMaker, tenant_session
 from tik_api.domain.calendar import add_business_days, business_days_between
 from tik_api.domain.statuses import CheckStatus, DisputeStatus
 from tik_api.domain.tokens import hash_token, new_token
@@ -16,6 +17,7 @@ from tik_api.ids import new_id
 from tik_api.models.core import PERSONAL, Check, Subject, VerificationRequest
 from tik_api.models.outcomes import CandidateNotice, Dispute, Report
 from tik_api.models.people import OpsTask
+from tik_api.models.platform import UserTombstone
 from tik_api.models.wallet import Credential
 from tik_api.platform import Platform
 from tik_api.schemas.requests import NoticeCreate
@@ -200,6 +202,40 @@ async def withdraw(session: AsyncSession, principal: Principal, dispute_id: str)
 # --- notices before a negative decision ----------------------------------------------------------
 
 
+async def _notify_candidate(
+    sessionmaker: SessionMaker,
+    platform: Platform,
+    request: VerificationRequest,
+    notice: CandidateNotice,
+    org_name: str,
+    response_days: int,
+    link: str,
+) -> None:
+    # The organisation owns the request, but the account used for consent lives in the personal tenant.
+    # Resolve only that account for delivery. Never infer a user from the employer's contact details.
+    if not request.subject_id or notice.request_id != request.id or notice.tenant_id != request.tenant_id:
+        return
+    async with tenant_session(sessionmaker, PERSONAL) as personal:
+        recipient = await personal.scalar(
+            select(Subject.user_id)
+            .outerjoin(UserTombstone, UserTombstone.user_id == Subject.user_id)
+            .where(Subject.tenant_id == PERSONAL, Subject.id == request.subject_id, UserTombstone.user_id.is_(None))
+        )
+    if recipient is None:
+        return
+    await messaging.notify_user(
+        platform,
+        user_id=recipient,
+        kind="tik.notice",
+        title_fa="پیام مهم: فرصت توضیح دادن",
+        title_en="Important: your chance to explain",
+        body_fa=f"«{org_name}» می‌گوید ممکن است به خاطر چند نتیجه تصمیم منفی بگیرد. تا {response_days} روز کاری می‌توانید توضیح بدهید.",
+        body_en=f"“{org_name}” is weighing some check results. You have {response_days} business days to explain.",
+        link=link,
+        key=f"ntc:{notice.id}",
+    )
+
+
 async def send_notice(
     session: AsyncSession,
     platform: Platform,
@@ -208,6 +244,7 @@ async def send_notice(
     principal: Principal,
     body: NoticeCreate,
     org_min_days: int,
+    sessionmaker: SessionMaker,
 ) -> CandidateNotice:
     """Tell the candidate which checks the employer is weighing and give at least five business days
     to explain (spec §3, §10); the response is attached to the next report version."""
@@ -238,22 +275,9 @@ async def send_notice(
     )
     session.add(notice)
     await session.flush()
-    link = messaging.portal_link(settings, f"/c/notices/{token}")
+    link = messaging.portal_link(settings, f"/c/{token}/notices/{notice.id}", lang=request.locale)
     org_name = (await platform.org_profile(request.tenant_id)).get("name") or request.tenant_id
-    if request.subject_id:
-        subject = await session.get(Subject, request.subject_id)
-        if subject is not None:
-            await messaging.notify_user(
-                platform,
-                user_id=subject.user_id,
-                kind="tik.notice",
-                title_fa="پیام مهم: فرصت توضیح دادن",
-                title_en="Important: your chance to explain",
-                body_fa=f"«{org_name}» می‌گوید ممکن است به خاطر چند نتیجه تصمیم منفی بگیرد. تا {body.response_days} روز کاری می‌توانید توضیح بدهید.",
-                body_en=f"“{org_name}” is weighing some check results. You have {body.response_days} business days to explain.",
-                link=link,
-                key=f"ntc:{notice.id}",
-            )
+    await _notify_candidate(sessionmaker, platform, request, notice, org_name, body.response_days, link)
     contact = unseal(request.tenant_id, request.candidate_contact_enc) if request.candidate_contact_enc else "{}"
     import json
 

@@ -6,8 +6,9 @@ from typing import Annotated, Any, Literal
 from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
 from sqlalchemy import select
 
-from tik_api.deps import OrgDB, PlatformDep
+from tik_api.deps import OrgDB, PlatformDep, get_sessionmaker
 from tik_api.errors import Problem, problem_responses
+from tik_api.idempotency import IdempotentRoute
 from tik_api.models.core import Check, CheckConsent, VerificationRequest
 from tik_api.models.outcomes import CandidateNotice, Dispute, Report
 from tik_api.models.people import CandidateInvite
@@ -287,18 +288,21 @@ async def remind(
     return {"status": "sent"}
 
 
-@router.post(
+_notices = APIRouter(route_class=IdempotentRoute)
+
+
+@_notices.post(
     "/verification-requests/{request_id}/candidate-notices",
     status_code=201,
     summary="Tell the candidate before a negative decision and give time to explain",
 )
 async def create_notice(
-    request_id: str, body: NoticeCreate, principal: Writer, session: OrgDB, platform: PlatformDep
+    request_id: str, body: NoticeCreate, principal: Writer, session: OrgDB, platform: PlatformDep, http: Request
 ) -> NoticeOut:
     request = await _load(session, request_id)
     org = await requests.org_settings(session, request.tenant_id)
     notice = await disputes.send_notice(
-        session, platform, get_settings(), request, principal, body, org.candidate_notice_days
+        session, platform, get_settings(), request, principal, body, org.candidate_notice_days, get_sessionmaker(http)
     )
     return NoticeOut(
         id=notice.id,
@@ -308,6 +312,9 @@ async def create_notice(
         response_due_at=notice.response_due_at,
         status="sent",
     )
+
+
+router.include_router(_notices)
 
 
 @router.post(

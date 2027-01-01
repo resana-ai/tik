@@ -536,7 +536,7 @@ async def open_confirmation(
         last_sent_at=clock.now(),
     )
     session.add(confirmation)
-    link = messaging.portal_link(settings, f"/e/{token}")
+    link = messaging.portal_link(settings, f"/e/{token}", lang=request.locale)
     candidate = request.candidate_name or ""
     confirmation.message_id = await messaging.send_to_contact(
         platform,

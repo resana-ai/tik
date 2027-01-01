@@ -165,7 +165,7 @@ async def send_invites(
         path = f"/c/{token}"
         if correction_id:
             path += f"/checks/{correction_id}?correction=1"
-        link = messaging.portal_link(settings, path)
+        link = messaging.portal_link(settings, path, lang=request.locale)
         names_fa, names_en = messaging.check_names(types, "fa"), messaging.check_names(types, "en")
         invite.message_id = await messaging.send_to_contact(
             platform,

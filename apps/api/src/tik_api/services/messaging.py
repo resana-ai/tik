@@ -101,8 +101,10 @@ async def notify_user(
         log.warning("notification_not_sent", kind=kind, status=exc.status)
 
 
-def portal_link(settings: Settings, path: str) -> str:
-    return f"{str(settings.portal_url).rstrip('/')}{path}"
+def portal_link(settings: Settings, path: str, *, lang: str = "fa") -> str:
+    """The portal serves Persian at the bare path and never infers English from the browser."""
+    prefix = "/en" if lang == "en" and path.startswith(("/c/", "/e/", "/r/")) else ""
+    return f"{str(settings.portal_url).rstrip('/')}{prefix}{path}"
 
 
 def web_link(settings: Settings, path: str) -> str:

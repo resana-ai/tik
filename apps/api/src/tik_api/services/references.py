@@ -170,7 +170,7 @@ async def send_invite(
     request: VerificationRequest,
     org_name: Any,
 ) -> str | None:
-    link = messaging.portal_link(settings, f"/r/{token}")
+    link = messaging.portal_link(settings, f"/r/{token}", lang=request.locale)
     who = request.candidate_name or ""
     where = f" برای «{org_name}»" if org_name else ""
     where_en = f" for “{org_name}”" if org_name else ""

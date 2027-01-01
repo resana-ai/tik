@@ -7,7 +7,7 @@
 Tik lets hiring teams request specific checks and gives each candidate a chance to review the request, give consent or withdraw it. Reviewers can see which evidence arrived and which results still need clarification.
 
 <p align="center">
-<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="11 Guides" height="28"></a>
+<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="12 Guides" height="28"></a>
 <a href="docs/guide/en/interfaces.md#http-operations"><img src="docs/guide/badges/interfaces.svg" alt="107 API" height="28"></a>
 <a href="docs/guide/en/agents.md#registered-workflows"><img src="docs/guide/badges/agents.svg" alt="2 Workflows" height="28"></a>
 <a href="docs/guide/en/interfaces.md#mcp-tools"><img src="docs/guide/badges/tools.svg" alt="57 MCP tools" height="28"></a>
@@ -22,7 +22,7 @@ Tik lets hiring teams request specific checks and gives each candidate a chance 
 </p>
 
 <p align="center">
-<a href="docs/guide/en/index.md">Start here</a> · <a href="docs/guide/en/features.md">Features</a> · <a href="docs/guide/en/agents.md">AI agents</a> · <a href="docs/guide/en/deployment.md#deploy-kubernetes">Kubernetes</a> · <a href="docs/guide/en/deployment.md#deploy-infrastructure">OpenTofu &amp; Terraform</a> · <a href="docs/guide/en/interfaces.md">API and MCP</a> · <a href="docs/explore.html">Interactive manual</a>
+<a href="docs/guide/en/index.md">Start here</a> · <a href="docs/guide/en/features.md">Features</a> · <a href="docs/guide/en/agents.md">AI agents</a> · <a href="docs/guide/en/deployment.md#deploy-kubernetes">Kubernetes</a> · <a href="docs/guide/en/deployment.md#deploy-infrastructure">OpenTofu &amp; Terraform</a> · <a href="docs/guide/en/interfaces.md">API and MCP</a> · <a href="docs/explore.html">Interactive manual (open from checkout)</a>
 </p>
 
 <p align="center">
@@ -48,7 +48,9 @@ Let candidates see what will be checked before they consent. Identity, degree, w
 
 Choose a verification package for one role. Read the candidate notice and identify the requested fields. Check the consent state before following a request through to the report and any dispute.
 
-![Tik workspace in English](docs/images/workspace.png)
+**[Compare three verification packages by checks, price and turnaround time.](docs/guide/en/features.md#topic-check-packages)**
+
+![Compare three verification packages by checks, price and turnaround time.](docs/images/workspace.png)
 
 ### Follow the workflow
 
@@ -60,7 +62,7 @@ Choose a verification package for one role. Read the candidate notice and identi
 | 2 | [Withdraw consent](docs/guide/en/features.md#topic-manage-consent) | Confirm the running checks have stopped and the employer can no longer open the report. |
 | 3 | [Read a verification report](docs/guide/en/features.md#topic-read-report) | Review the latest version after a dispute and distinguish the evidence from a hiring decision. |
 
-**[Follow up three pending requests by role, check status and deadline.](docs/guide/en/features.md)**
+**[Follow up three pending requests by role, check status and deadline.](docs/guide/en/features.md#topic-track-request)**
 
 ![Follow up three pending requests by role, check status and deadline.](docs/images/workflow.png)
 
@@ -69,7 +71,7 @@ Choose a verification package for one role. Read the candidate notice and identi
 
 The web client requests approval access at sign-in. A person who declines can open the approval in Core. Verification also depends on the applicant’s consent and the selected provider.
 
-**[Prepare a private verification request with the candidate’s details and the role.](docs/guide/en/features.md)**
+**[Prepare a private verification request with the candidate’s details and the role.](docs/guide/en/features.md#topic-create-request)**
 
 ![Prepare a private verification request with the candidate’s details and the role.](docs/images/detail.png)
 
@@ -77,7 +79,7 @@ The web client requests approval access at sign-in. A person who declines can op
 
 Each check needs the candidate’s consent. If a request is waiting, look at the delivery channel and deadline before sending a reminder. The timeline separates the invitation from the candidate’s response.
 
-**[Track consent and verification milestones for each requested check.](docs/guide/en/features.md)**
+**[Track consent and verification milestones for each requested check.](docs/guide/en/features.md#topic-track-request)**
 
 ![Track consent and verification milestones for each requested check.](docs/images/page.png)
 
@@ -122,7 +124,7 @@ sequenceDiagram
 > [!CAUTION]
 > A discrepancy can belong to a different person or document version. Confirm the source and let the candidate clarify it before acting on the result.
 
-**[Choose the default check package and decide who may read reports.](docs/guide/en/features.md)**
+**[Choose the default check package and decide who may read reports.](docs/guide/en/features.md#topic-employer-settings)**
 
 ![Choose the default check package and decide who may read reports.](docs/images/context.png)
 
@@ -154,7 +156,7 @@ flowchart LR
 
 </details>
 
-**107 documented HTTP operations** · **57 MCP tools** · **2 guided workflows** · **11 feature guides**
+**107 documented HTTP operations** · **57 MCP tools** · **2 guided workflows** · **12 feature guides**
 
 Use the [interface inventory](docs/guide/en/interfaces.md) to identify the operation and its product. The [interactive reference](apps/web/public/reference/index.html) includes the exported request and response definitions. A registered tool still needs the relevant user's access and an enabled product.
 

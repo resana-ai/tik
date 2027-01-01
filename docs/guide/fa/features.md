@@ -9,6 +9,7 @@
 | راهنما | پیش از شروع |
 | --- | --- |
 | [ساخت بستهٔ استعلام](features.md#topic-check-packages) | عضو مجاز تیم استخدام از فضای سازمان به بخش بسته‌ها می‌رود. |
+| [پیش‌فرض‌های استعلام تیم را تعیین کنید](features.md#topic-employer-settings) | مدیر سازمان در بخش کارفرما، تنظیمات را باز می‌کند. پیش از تغییر پیش‌فرض درخواست‌ها، نام سازمان و مصرف ماه جاری را بررسی کنید. |
 | [درخواست استعلام با رضایت](features.md#topic-create-request) | مسئول استخدام در فضای سازمان موردنظر از درخواست‌های استعلام، درخواست جدید را باز می‌کند. |
 | [پیگیری درخواست](features.md#topic-track-request) | درخواست‌دهنده در فهرست استعلام‌ها با عنوان شغل یا کد استخدام جست‌وجو می‌کند. |
 | [خواندن گزارش استعلام](features.md#topic-read-report) | کاربر دارای دسترسی از صفحهٔ درخواست دارای نتیجه، گزارش را باز می‌کند. |
@@ -60,6 +61,45 @@
 - [`tik.get_verification_package`](../../../apps/web/public/reference/index.html?lang=fa&product=tik&section=tools&item=read+tik.get_verification_package)
 
 [صفحهٔ تعاملی](../../explore.html?lang=fa#guide/check-packages) · [همهٔ قابلیت‌ها](features.md)
+
+<a id="topic-employer-settings"></a>
+
+## پیش‌فرض‌های استعلام تیم را تعیین کنید
+
+<p align="center"><img src="../figures/guide-employer-settings.svg" alt="پیش‌فرض‌های استعلام تیم را تعیین کنید" width="496"></p>
+
+مدیر سازمان در بخش کارفرما، تنظیمات را باز می‌کند. پیش از تغییر پیش‌فرض درخواست‌ها، نام سازمان و مصرف ماه جاری را بررسی کنید.
+
+### مراحل انجام
+
+1. بستهٔ پیش‌فرض و افرادی را که می‌توانند گزارش‌ها را باز کنند انتخاب کنید.
+2. مدت نگهداری پاسخ معرف‌ها را بین ۱ تا ۱۲ ماه بگذارید.
+3. مهلت پاسخ متقاضی ۵ تا ۳۰ روز کاری و اعتبار دعوت‌نامه ۱ تا ۷ روز است.
+4. دست‌کم یک راه ارسال دعوت را برگزینید.
+
+### نمونهٔ عملی
+
+تیم معمولاً از بستهٔ مهندسی استفاده می‌کند. مدیر برای دسترسی به گزارش‌ها «درخواست‌کننده و مدیران» را انتخاب کرده و پیش از ذخیره کانال ایمیل را بررسی می‌کند.
+
+تنظیمات را دوباره باز کنید و دو مهلت را مقایسه کنید. اعتبار هفت‌روزهٔ دعوت‌نامه با هفت روز کاری فرصت پاسخ متفاوت است. برای این بررسی به ارسال درخواست نیازی نیست.
+
+### بررسی نتیجه
+
+پس از ذخیره، تنظیمات را دوباره باز کنید. پیش از دعوت متقاضی، بستهٔ یک درخواست تازه را بررسی کنید. اگر همکار دیگری تنظیمات را تغییر داده، نسخهٔ تازه را بگیرید و تفاوت‌ها را پیش از ذخیره مرور کنید.
+
+> **نکتهٔ کاربردی**
+>
+> برای تغییر تنظیمات با API نسخهٔ فعلی را در سربرگ If-Match بفرستید. پیش از تغییر دسترسی به گزارش‌ها یک بار دیگر تنظیمات را بخوانید.
+
+### رابط‌ها و ابزارهای این کار
+
+- [`GET /v1/org/usage`](../../../apps/web/public/reference/index.html?lang=fa&product=tik&section=api&item=get+%2Fv1%2Forg%2Fusage)
+- [`GET /v1/org/settings`](../../../apps/web/public/reference/index.html?lang=fa&product=tik&section=api&item=get+%2Fv1%2Forg%2Fsettings)
+- [`PATCH /v1/org/settings`](../../../apps/web/public/reference/index.html?lang=fa&product=tik&section=api&item=patch+%2Fv1%2Forg%2Fsettings)
+- [`tik.get_company_settings`](../../../apps/web/public/reference/index.html?lang=fa&product=tik&section=tools&item=read+tik.get_company_settings)
+- [`tik.update_company_settings`](../../../apps/web/public/reference/index.html?lang=fa&product=tik&section=tools&item=critical+tik.update_company_settings)
+
+[صفحهٔ تعاملی](../../explore.html?lang=fa#guide/employer-settings) · [همهٔ قابلیت‌ها](features.md)
 
 <a id="topic-create-request"></a>
 

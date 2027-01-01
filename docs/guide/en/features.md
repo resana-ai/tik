@@ -9,6 +9,7 @@ Choose a verification package for one role. Read the candidate notice and identi
 | Guide | Before you start |
 | --- | --- |
 | [Prepare a verification package](features.md#topic-check-packages) | An authorized hiring team member opens Packages in the organization workspace. |
+| [Set the team’s verification defaults](features.md#topic-employer-settings) | An organization administrator opens Employer → Settings. Check the organization name and monthly usage before changing the defaults for new requests. |
 | [Request checks with consent](features.md#topic-create-request) | A recruiter opens Verification requests → New request in the correct workspace. |
 | [Follow a request](features.md#topic-track-request) | The requester opens Verification requests and searches by role or reference. |
 | [Read a verification report](features.md#topic-read-report) | A permitted reader selects Open the report on a request with results. |
@@ -60,6 +61,45 @@ Save the package to reuse it on new requests. Archive an obsolete package so the
 - [`tik.get_verification_package`](../../../apps/web/public/reference/index.html?lang=en&product=tik&section=tools&item=read+tik.get_verification_package)
 
 [Interactive chapter](../../explore.html?lang=en#guide/check-packages) · [All features](features.md)
+
+<a id="topic-employer-settings"></a>
+
+## Set the team’s verification defaults
+
+<p align="center"><img src="../figures/guide-employer-settings.svg" alt="Set the team’s verification defaults" width="496"></p>
+
+An organization administrator opens Employer → Settings. Check the organization name and monthly usage before changing the defaults for new requests.
+
+### Steps
+
+1. Choose a default package.
+2. Select who can open reports and set reference retention between 1 and 12 months.
+3. Set the candidate response period to 5–30 working days and the invitation lifetime to 1–7 days.
+4. Choose at least one invitation channel.
+
+### Worked example
+
+Cedar Works uses the Engineering package for most requests. An administrator selects Requester and admins for report access and checks the email channel before saving.
+
+Reopen the settings and compare the two deadlines. A seven-day invitation and a seven-working-day response period serve different purposes. No request needs to be sent for this check.
+
+### Check the result
+
+Save and reopen Settings. Check the package on a new request before inviting a candidate. If someone else changed the settings, reload the latest version and review the differences before saving.
+
+> **Field note**
+>
+> An API update needs the current version in If-Match. Read the settings again before changing who can see reports.
+
+### Related API operations and tools
+
+- [`GET /v1/org/usage`](../../../apps/web/public/reference/index.html?lang=en&product=tik&section=api&item=get+%2Fv1%2Forg%2Fusage)
+- [`GET /v1/org/settings`](../../../apps/web/public/reference/index.html?lang=en&product=tik&section=api&item=get+%2Fv1%2Forg%2Fsettings)
+- [`PATCH /v1/org/settings`](../../../apps/web/public/reference/index.html?lang=en&product=tik&section=api&item=patch+%2Fv1%2Forg%2Fsettings)
+- [`tik.get_company_settings`](../../../apps/web/public/reference/index.html?lang=en&product=tik&section=tools&item=read+tik.get_company_settings)
+- [`tik.update_company_settings`](../../../apps/web/public/reference/index.html?lang=en&product=tik&section=tools&item=critical+tik.update_company_settings)
+
+[Interactive chapter](../../explore.html?lang=en#guide/employer-settings) · [All features](features.md)
 
 <a id="topic-create-request"></a>
 

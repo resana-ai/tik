@@ -338,6 +338,7 @@
     "prepaid": "Prepaid credit",
     "invoice": "Monthly invoice",
     "channels": "How invitations are sent",
+    "channelRequired": "Choose at least one way to send invitations.",
     "channel": {
       "sms": "Text message",
       "email": "E-mail",

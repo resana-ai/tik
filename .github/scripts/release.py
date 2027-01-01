@@ -360,10 +360,7 @@ class Release:
         self.verify_checkout()
         native = self.plan()
         image = self.image(target)
-        if target in native:
-            digest = self._merge_native(target, parts)
-        else:
-            digest = self._build_image(target)
+        digest = self._merge_native(target, parts) if target in native else self._build_image(target)
         write_json(folder / f"{target}.json", self.record(target, digest))
         output("image", image)
         output("digest", digest)

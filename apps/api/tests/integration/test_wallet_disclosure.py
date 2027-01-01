@@ -4,14 +4,56 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from tests.integration.conftest import ok
 from tests.integration.test_employer_flow import consent_all
 from tik_api import clock
 from tik_api.db import system_session
 from tik_api.models.core import Check, Subject
 from tik_api.models.people import ReferenceSummary
 from tik_api.services import checks, wallet
+from tik_api.settings import get_settings
 
 pytestmark = [pytest.mark.integration, pytest.mark.anyio]
+
+
+async def test_wallet_pages_count_visible_cards_before_slicing(client, app, platform, make_request, as_user):
+    clock.freeze(clock.now())
+    await make_request()
+    ids = await consent_all(client, platform, as_user)
+    async with system_session(app.state.sessionmaker) as db:
+        first = await db.get(Check, ids["all"][0])
+        assert first and first.subject_id
+        subject = await db.get(Subject, first.subject_id)
+        assert subject
+        for status in ("expired", "active", "suspended", "revoked", "expired"):
+            clock.travel(timedelta(minutes=1))
+            card = await wallet.mint(
+                db,
+                get_settings(),
+                subject=subject,
+                ctype="certificate",
+                claims={"name": "Design"},
+                title="Design",
+                expires=None if status == "active" else clock.now() + timedelta(minutes=1),
+                assurance="source_verified",
+                environment="sandbox",
+                method=None,
+                source=None,
+                verified_at=None,
+                source_check_id=None,
+            )
+            if status in {"suspended", "revoked"}:
+                card.status = status
+    clock.travel(timedelta(minutes=1))
+    path = "/v1/me/credentials"
+    page = await ok(await client.get(path, params={"type": "certificate", "limit": 1}))
+    assert [item["status"] for item in page["items"]] == ["suspended"]
+    assert page["next_cursor"]
+    last = await ok(await client.get(path, params={"type": "certificate", "limit": 1, "cursor": page["next_cursor"]}))
+    assert [item["status"] for item in last["items"]] == ["active"]
+    assert last["next_cursor"] is None
+    history = await ok(await client.get(path, params={"include_expired": True}))
+    assert [item["status"] for item in history["items"]] == ["expired", "revoked", "suspended", "active", "expired"]
 
 
 @pytest.mark.parametrize(

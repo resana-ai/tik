@@ -4,15 +4,16 @@ import json
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query, Request, Response
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
+from tik_api import clock
 from tik_api.deps import PersonalDB, PlatformDep, SystemDB
 from tik_api.domain import disclosure
 from tik_api.errors import Problem, problem_responses
 from tik_api.events import outbox  # noqa: F401
 from tik_api.models.core import Check, Subject
 from tik_api.models.wallet import Credential, Share
-from tik_api.pagination import Cursor, Limit, Page
+from tik_api.pagination import Cursor, Limit, Page, paginate
 from tik_api.schemas.wallet import CredentialPatch
 from tik_api.security import Principal, require_person
 from tik_api.services import dsr, shares, stepup, wallet
@@ -41,16 +42,20 @@ async def list_credentials(
     limit: Limit = 50,
     cursor: Cursor = None,
 ) -> Page[dict[str, Any]]:
+    now = clock.now()
     stmt = select(Credential).where(Credential.user_id == principal.sub)
     if type:
         stmt = stmt.where(Credential.type == type)
-    from tik_api.pagination import paginate
-
+    if not include_expired:
+        # Match credential_state before taking the page. Suspension takes precedence over expiry.
+        stmt = stmt.where(
+            Credential.status != "revoked",
+            or_(Credential.status == "suspended", Credential.expires_at.is_(None), Credential.expires_at > now),
+        )
     rows, next_cursor = await paginate(
         session, stmt, created_at=Credential.created_at, id_=Credential.id, limit=limit, cursor=cursor
     )
-    items = [wallet.view(c) for c in rows if include_expired or wallet.credential_state(c) not in {"expired"}]
-    return Page(items=[i for i in items if i["status"] != "revoked" or include_expired], next_cursor=next_cursor)
+    return Page(items=[wallet.view(c, now=now) for c in rows], next_cursor=next_cursor)
 
 
 @router.get("/me/credentials/{credential_id}", summary="Details: claims, source check and the shares that depend on it")
@@ -136,7 +141,6 @@ async def export_credential(
                 "Cache-Control": "private, no-store",
             },
         )
-    from tik_api import clock
     from tik_api.services import issuer
 
     settings = get_settings()

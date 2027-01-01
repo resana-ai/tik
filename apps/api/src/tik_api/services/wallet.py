@@ -337,8 +337,8 @@ def claims_of(credential: Credential) -> dict[str, Any]:
     return dict(json.loads(unseal(PERSONAL, credential.claims_enc)))
 
 
-def view(credential: Credential, *, include_claims: bool = False) -> dict[str, Any]:
-    state = credential_state(credential)
+def view(credential: Credential, *, include_claims: bool = False, now: datetime | None = None) -> dict[str, Any]:
+    state = credential_state(credential, now)
     out: dict[str, Any] = {
         "credential_id": credential.id,
         "id": credential.id,

@@ -156,7 +156,11 @@ async def send_reminders(session: AsyncSession, platform: Platform, settings: Se
     now = clock.now()
 
     def early(row: CandidateInvite | Referee | EmploymentConfirmation, first: int, second: int) -> bool:
-        return now - row.created_at < timedelta(hours=first if row.reminders_sent == 0 else second)
+        if row.reminders_sent == 0:
+            return now < row.created_at + timedelta(hours=first)
+        # One late reminder covers both deadlines. A catch-up send would invalidate its link.
+        due = row.created_at + timedelta(hours=second)
+        return now < due or (row.last_sent_at is not None and row.last_sent_at >= due)
 
     def reminded(row: CandidateInvite | Referee | EmploymentConfirmation, token: str, sent: str | None) -> bool:
         if sent is None:

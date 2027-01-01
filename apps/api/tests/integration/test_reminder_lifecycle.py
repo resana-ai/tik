@@ -8,7 +8,7 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy import select
 
-from tests.integration.conftest import ok, step_up
+from tests.integration.conftest import invite_token, ok, step_up
 from tests.integration.test_employer_flow import consent_all
 from tik_api import clock
 from tik_api.db import system_session
@@ -81,6 +81,35 @@ async def invite(
 async def remind(app: Any, platform: FakePlatform) -> dict[str, int]:
     async with system_session(app.state.sessionmaker) as session:
         return await housekeeping.send_reminders(session, platform, get_settings())
+
+
+@pytest.mark.parametrize(("which", "hours"), [("candidates", 72), ("referees", 72), ("hr", 96)])
+async def test_delayed_sweep_preserves_the_just_delivered_reminder(
+    client: AsyncClient,
+    platform: FakePlatform,
+    app: Any,
+    make_request: Callable[..., Any],
+    as_user: Callable[..., Any],
+    which: str,
+    hours: int,
+) -> None:
+    clock.freeze(clock.now())
+    if which == "candidates":
+        await make_request()
+        as_user("usr_leila")
+    else:
+        await invite(which, client, platform, make_request, as_user)
+    before = len(platform.messages)
+    clock.travel(timedelta(hours=hours))
+    sent = (await remind(app, platform))[which]
+    assert sent > 0
+    assert len(platform.messages) == before + sent
+    link = invite_token(platform) if which == "candidates" else None
+    clock.travel(timedelta(minutes=15))
+    assert (await remind(app, platform))[which] == 0
+    assert len(platform.messages) == before + sent
+    if link:
+        await ok(await client.get(f"/v1/candidate-invites/{link}"))
 
 
 @pytest.mark.parametrize("which", ["hr", "referees"])

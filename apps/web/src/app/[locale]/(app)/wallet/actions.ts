@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import type { ActionResult } from "@/lib/action-result";
 import { call, callFile } from "@/lib/api/raw";
 import { idempotency, settle } from "@/lib/actions";
@@ -8,7 +9,7 @@ import { flag, pathId } from "@/lib/form";
 
 export async function deleteCredential(form: FormData): Promise<ActionResult> {
   const result = await call("DELETE", `/v1/me/credentials/${pathId(form, "id")}`, { personal: true });
-  if (result.response.status === 204) redirect("/wallet");
+  if (result.response.status === 204) redirect((await getLocale()) === "en" ? "/en/wallet" : "/wallet");
   return settle(result);
 }
 
@@ -70,7 +71,10 @@ export async function createShare(
     body,
     headers: { "X-Step-Up-Token": token, "Idempotency-Key": idem },
   });
-  if (result.response.status === 201 && result.data) redirect(`/wallet/shares/${result.data.id}`);
+  if (result.response.status === 201 && result.data) {
+    const prefix = (await getLocale()) === "en" ? "/en" : "";
+    redirect(`${prefix}/wallet/shares/${result.data.id}`);
+  }
   return settle(result);
 }
 

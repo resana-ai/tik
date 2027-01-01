@@ -5,9 +5,8 @@ import { NativeSelect } from "@resana/ui/select";
 import { Search } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
+import { useLayoutEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { useDebounced } from "./action-form";
 
 export interface FilterSelect {
   name: string;
@@ -25,25 +24,63 @@ export function FilterBar({ search, selects = [] }: { search?: string; selects?:
   const pathname = usePathname();
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [q, setQ] = useState(params.get("q") ?? "");
-  const debounced = useDebounced(q, 350);
+  const source = params.toString();
+  const [edit, setEdit] = useState<{ source: string; text: string; sent: string[] } | null>(null);
+  const timer = useRef<number | undefined>(undefined);
 
-  const push = (changes: Record<string, string>) => {
-    const next = new URLSearchParams(params.toString());
+  // A completed replace may belong to an earlier keystroke. Only an unrelated
+  // URL (including a changed cursor) should discard more recent input.
+  if (edit && edit.source !== source) {
+    const index = edit.sent.lastIndexOf(source);
+    setEdit(index < 0 ? null : { source, text: edit.text, sent: edit.sent.slice(index + 1) });
+  }
+  const target = pending ? edit?.sent.at(-1) : undefined;
+  const filters = target === undefined ? params : new URLSearchParams(target);
+  const q = edit?.text ?? params.get("q") ?? "";
+
+  useLayoutEffect(() => {
+    if (!edit) window.clearTimeout(timer.current);
+  }, [edit]);
+
+  useLayoutEffect(() => {
+    const restore = () => {
+      window.clearTimeout(timer.current);
+      setEdit(null);
+    };
+    window.addEventListener("popstate", restore);
+    return () => {
+      window.removeEventListener("popstate", restore);
+      // Activity keeps state when leaving the directory, even on a same-URL return.
+      restore();
+    };
+  }, []);
+
+  function push(changes: Record<string, string>) {
+    window.clearTimeout(timer.current);
+    const next = new URLSearchParams(filters.toString());
+    if (search !== undefined && !("q" in changes)) changes.q = q;
     for (const [key, value] of Object.entries(changes)) {
       if (value) next.set(key, value);
       else next.delete(key);
     }
     next.delete("cursor");
     const query = next.toString();
+    setEdit((previous) => ({
+      source: previous?.source ?? source,
+      text: next.get("q") ?? "",
+      sent: [...(previous?.sent ?? []), query],
+    }));
     start(() => router.replace(`${pathname}${query ? `?${query}` : ""}` as never, { scroll: false }));
-  };
+  }
 
-  useEffect(() => {
-    if ((params.get("q") ?? "") !== debounced) push({ q: debounced });
-    // only the debounced text drives this effect
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debounced]);
+  // Only user input schedules a search. Resuming an effect must never rewrite history.
+  function typeSearch(text: string) {
+    window.clearTimeout(timer.current);
+    setEdit({ source, text, sent: edit?.sent ?? [] });
+    if (text !== (filters.get("q") ?? "")) {
+      timer.current = window.setTimeout(() => push({ q: text }), 350);
+    }
+  }
 
   return (
     <div role="search" aria-busy={pending} className="mb-4 flex flex-wrap items-center gap-2">
@@ -56,7 +93,7 @@ export function FilterBar({ search, selects = [] }: { search?: string; selects?:
           <Input
             type="search"
             value={q}
-            onChange={(event) => setQ(event.target.value)}
+            onChange={(event) => typeSearch(event.target.value)}
             placeholder={search}
             aria-label={search || t("search")}
             className="ps-9"
@@ -67,7 +104,7 @@ export function FilterBar({ search, selects = [] }: { search?: string; selects?:
         <NativeSelect
           key={select.name}
           aria-label={select.label}
-          value={params.get(select.name) ?? ""}
+          value={filters.get(select.name) ?? ""}
           onChange={(event) => push({ [select.name]: event.target.value })}
           className="min-w-40"
         >

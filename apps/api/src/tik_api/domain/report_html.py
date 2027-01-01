@@ -4,8 +4,10 @@ Plain, printable and bilingual: right-to-left in Persian, one table per check wi
 assurance level and date. No score, no recommendation, no national code, birth date or photo.
 """
 
+from datetime import datetime
 from html import escape
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from tik_common.jalali import to_jalali
 from tik_common.persian import to_persian_digits
@@ -64,9 +66,9 @@ def _date(value: Any, fa: bool) -> str:
     if not value:
         return "—"
     if isinstance(value, str):
-        from datetime import datetime
-
         value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if isinstance(value, datetime) and value.tzinfo is not None:
+        value = value.astimezone(ZoneInfo("Asia/Tehran"))
     if fa:
         j = to_jalali(value.date())
         return to_persian_digits(f"{j.year:04d}/{j.month:02d}/{j.day:02d}")

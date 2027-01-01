@@ -138,7 +138,7 @@ class UploadFailed extends Error {}
 function period(form: FormData, name: string): string | undefined {
   const year = text(form, `${name}_year`);
   const month = text(form, `${name}_month`);
-  return year && month ? `${year}-${month.padStart(2, "0")}` : undefined;
+  return year && month ? `${decimalDigits(year)}-${decimalDigits(month).padStart(2, "0")}` : undefined;
 }
 
 /** Details of one check. What the API answers decides the next step: a code to confirm, or nothing more to do. */
